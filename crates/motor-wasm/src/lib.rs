@@ -1,6 +1,6 @@
 use motor::{
-    Aviso, Cobro, DatosMoneda, ErrorMotor, Fecha, Moneda, PruebaPorTerminar, Suscripcion,
-    TotalMoneda,
+    AntiguedadTasa, Aviso, Cobro, CostoReal, DatosMoneda, ErrorMotor, Fecha, Moneda,
+    PruebaPorTerminar, SolicitudCosto, Suscripcion, TotalMoneda,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -117,4 +117,14 @@ pub fn totales_del_mes(
 ) -> Result<Vec<Ts<TotalMoneda>>, JsValue> {
     let totales = motor::totales_del_mes(&leer_lista(&suscripciones)?, anio, mes);
     escribir_lista(totales.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn costo_real(solicitud: Ts<SolicitudCosto>) -> Result<Ts<CostoReal>, JsValue> {
+    escribir(motor::costo_real(&leer(&solicitud)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn antiguedad_tasa(fecha: &str, hoy: &str) -> Result<Ts<AntiguedadTasa>, JsValue> {
+    escribir(motor::antiguedad_tasa(leer_fecha(fecha)?, leer_fecha(hoy)?))
 }

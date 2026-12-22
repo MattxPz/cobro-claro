@@ -7,6 +7,8 @@ publish.workspace = true
 
 [dependencies]
 jiff.workspace = true
+num-rational.workspace = true
+rust_decimal.workspace = true
 serde.workspace = true
 tsify = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }

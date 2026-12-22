@@ -18,6 +18,16 @@ pub enum ErrorMotor {
     IdDuplicado { suscripcion_id: String },
     AnticipacionInvalida { dias: u32 },
     Desbordamiento { moneda: Moneda },
+    DecimalInvalido { texto: String },
+    MontoNegativo,
+    TasaAusente { moneda: Moneda },
+    TasaInvalida { moneda: Moneda },
+    TasaDuplicada { moneda: Moneda },
+    PorcentajeAusente { cargo_id: String },
+    PorcentajeInvalido { cargo_id: String },
+    CargoDuplicado { cargo_id: String },
+    CargoDesconocido { cargo_id: String },
+    CargoIncluidoIncompatible { cargo_id: String },
 }
 
 impl fmt::Display for ErrorMotor {

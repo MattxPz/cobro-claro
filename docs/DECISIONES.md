@@ -80,3 +80,61 @@ luego se suma, para que las partes coincidan con el total.
 
 Entran las suscripciones activas cuyo primer cobro es de ese mes o anterior; una prueba que
 termina después no suma.
+
+## Redondeo del costo real
+
+Se calcula con fracciones exactas y cada línea se redondea una sola vez a la unidad mínima,
+la mitad hacia arriba. El total es la suma de las líneas ya redondeadas.
+
+## `rust_decimal` para entrar y `num-rational` para calcular
+
+Tasas y porcentajes viajan como texto y se leen como decimal exacto. Dividir entre una tasa
+no siempre cabe en decimales, por eso el cálculo intermedio usa fracciones.
+
+## Qué significa cada base de cálculo
+
+`precio_base` es el precio convertido sin impuestos. `precio_con_impuestos` suma, para un
+impuesto, los que van sobre el precio base; para una comisión, todos los impuestos.
+
+## Los impuestos ya incluidos se separan, no se suman
+
+Si el precio o la tasa ya traen un cargo, se descuenta para hallar el precio base y se
+muestra en su línea. Los céntimos sobrantes quedan en el precio, así el total no cambia.
+
+## La tasa indica qué cargos incluye y con qué porcentaje
+
+El dólar tarjeta de DolarApi trae el 30 % de percepción, pero no el IVA. Por eso no basta
+con un sí o no: el IVA se suma y la percepción no se repite. Da igual que usar el oficial.
+
+## Un porcentaje sin verificar detiene el cálculo
+
+El motor devuelve `porcentaje_ausente` en vez de suponer cero. La persona puede escribirlo.
+
+## Tasa vieja a partir de cuatro días
+
+Tres días cubren un fin de semana, cuando las tasas oficiales no cambian.
+
+## DolarApi como fuente automática
+
+Permite llamadas desde el navegador y cubre ocho de los diez países. Recomienda una consulta
+cada tres horas por serie, y ese es el mínimo entre consultas. Se usa el precio de venta.
+
+## TRM para Colombia
+
+DolarApi también publica un dólar de mercado, pero llevaba doce días sin actualizarse el 22
+de diciembre de 2026. La TRM es la oficial y estaba al día.
+
+## Números de DolarApi leídos como texto
+
+Se toma el texto original del JSON, sin pasar por coma flotante. En navegadores que no lo
+permiten se usa el texto del número, exacto hasta 15 dígitos.
+
+## Cargos opcionales en los perfiles
+
+El ISD de Ecuador solo se cobra al superar un monto anual exento. Empieza apagado para no
+inflar el costo de la mayoría.
+
+## `ajv` para validar `datos/paises.json`
+
+El esquema es un archivo JSON Schema estándar y solo se usa en las pruebas, así que no pesa
+en la web.

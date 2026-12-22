@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Fecha, Moneda};
+use crate::{Decimal, Fecha, Moneda};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "tipo", rename_all = "snake_case")]
@@ -106,4 +106,112 @@ pub struct TotalMoneda {
 pub struct DatosMoneda {
     pub codigo: Moneda,
     pub decimales: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub enum ClaseCargo {
+    Impuesto,
+    Comision,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub enum BaseCargo {
+    PrecioBase,
+    PrecioConImpuestos,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub enum Inclusion {
+    Precio,
+    Tasa,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct Cargo {
+    pub id: String,
+    pub nombre: String,
+    pub clase: ClaseCargo,
+    pub base: BaseCargo,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub porcentaje: Option<Decimal>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct CargoIncluido {
+    pub cargo_id: String,
+    pub porcentaje: Decimal,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct Tasa {
+    pub moneda: Moneda,
+    pub por_dolar: Decimal,
+    #[serde(default)]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub cargos_incluidos: Vec<CargoIncluido>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct SolicitudCosto {
+    pub precio: i64,
+    pub moneda: Moneda,
+    pub moneda_destino: Moneda,
+    pub tasas: Vec<Tasa>,
+    pub cargos: Vec<Cargo>,
+    #[serde(default)]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub cargos_incluidos_en_precio: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CargoCalculado {
+    pub id: String,
+    pub nombre: String,
+    pub clase: ClaseCargo,
+    pub base: BaseCargo,
+    pub porcentaje: Decimal,
+    pub monto: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub incluido_en: Option<Inclusion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CostoReal {
+    pub moneda: Moneda,
+    pub precio_convertido: i64,
+    pub cargos: Vec<CargoCalculado>,
+    pub total: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct AntiguedadTasa {
+    pub dias: u32,
+    pub vieja: bool,
 }

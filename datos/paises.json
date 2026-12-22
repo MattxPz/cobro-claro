@@ -1,0 +1,239 @@
+{
+  "paises": [
+    {
+      "codigo": "AR",
+      "nombre": "Argentina",
+      "moneda": "ARS",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "21",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://servicios.infoleg.gob.ar/infolegInternet/anexos/40000-44999/42701/texact.htm",
+            "https://servicios.infoleg.gob.ar/infolegInternet/anexos/310000-314999/310227/norma.htm"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Ley de IVA, artículo 28, y RG 4240/2018: se aplica sobre el precio neto del servicio digital."
+        },
+        {
+          "id": "percepcion_ganancias",
+          "nombre": "Percepción a cuenta de Ganancias o Bienes Personales",
+          "clase": "impuesto",
+          "porcentaje": "30",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://servicios.infoleg.gob.ar/infolegInternet/anexos/405000-409999/407430/texact.htm"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "RG 5617/2024, artículo 6. Solo se aplica a lo que se paga en pesos y tiene excepciones en su artículo 2. El dólar tarjeta ya la incluye."
+        }
+      ]
+    },
+    {
+      "codigo": "BO",
+      "nombre": "Bolivia",
+      "moneda": "BOB",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": null,
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "sin_verificar",
+          "fuentes": [
+            "https://www.impuestos.gob.bo/wp-content/uploads/2026/08/1.-LEY-N%C2%B0-843-07-26-1.pdf"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "La Ley 843 fija una alícuota general del 13%, pero no se encontró una norma oficial que la cobre a personas por servicios digitales del exterior."
+        }
+      ]
+    },
+    {
+      "codigo": "BR",
+      "nombre": "Brasil",
+      "moneda": "BRL",
+      "cargos": [
+        {
+          "id": "iof",
+          "nombre": "IOF de câmbio",
+          "clase": "impuesto",
+          "porcentaje": "3.5",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Decreto 6.306/2007, artículo 15-B, inciso VII, con la redacción del Decreto 12.499/2025: compras en el exterior con tarjeta."
+        }
+      ]
+    },
+    {
+      "codigo": "CL",
+      "nombre": "Chile",
+      "moneda": "CLP",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "19",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": ["https://www.sii.cl/vat/faq1_esp.html"],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Leyes 21.210 y 21.713: servicios remotos de prestadores sin domicilio ni residencia en Chile."
+        }
+      ]
+    },
+    {
+      "codigo": "CO",
+      "nombre": "Colombia",
+      "moneda": "COP",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "19",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://normograma.dian.gov.co/dian/compilacion/docs/estatuto_tributario.htm"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Estatuto Tributario, artículos 420 (servicios desde el exterior) y 468 (tarifa general)."
+        }
+      ]
+    },
+    {
+      "codigo": "EC",
+      "nombre": "Ecuador",
+      "moneda": "USD",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "15",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://www.sri.gob.ec/o/sri-portlet-biblioteca-alfresco-internet/descargar?id=0f4f83f2-be64-45a5-8957-8200d5c3adcd&nombre=NAC-DGECCGC26-00000004.pdf"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Circular NAC-DGECCGC26-00000004 del 31 de marzo de 2026: tarifa vigente para servicios digitales."
+        },
+        {
+          "id": "isd",
+          "nombre": "Impuesto a la Salida de Divisas",
+          "clase": "impuesto",
+          "porcentaje": "5",
+          "base": "precio_base",
+          "opcional": true,
+          "estado": "verificado",
+          "fuentes": ["https://www.sri.gob.ec/en/impuesto-a-la-salida-de-divisas-isd"],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Solo se aplica cuando los consumos anuales en el exterior con tarjeta superan USD 5.188,26 (años 2025 a 2027)."
+        }
+      ]
+    },
+    {
+      "codigo": "MX",
+      "nombre": "México",
+      "moneda": "MXN",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "16",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "http://omawww.sat.gob.mx/plataformastecnologicas/Paginas/PlataformasTecnologicas_ServiciosDigitales/documentos/DisposicionesFiscales_sobre_plataformastecnologicas.pdf"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Ley del IVA, artículo 18-D, fracción III, según la compilación del SAT de enero de 2021. La Resolución Miscelánea Fiscal 2026 sigue remitiendo a ese artículo."
+        }
+      ]
+    },
+    {
+      "codigo": "PE",
+      "nombre": "Perú",
+      "moneda": "PEN",
+      "cargos": [
+        {
+          "id": "igv",
+          "nombre": "IGV",
+          "clase": "impuesto",
+          "porcentaje": "18",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://orientacion.sunat.gob.pe/3053-concepto-tasa-y-operaciones-gravadas-igv-empresas",
+            "https://orientacion.sunat.gob.pe/frequently-asked-question"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Incluye el Impuesto de Promoción Municipal: 15,5% más 2,5% en 2026."
+        }
+      ]
+    },
+    {
+      "codigo": "UY",
+      "nombre": "Uruguay",
+      "moneda": "UYU",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": "22",
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "verificado",
+          "fuentes": [
+            "https://www.impo.com.uy/bases/todgi-2023/10-2024/10",
+            "https://www.impo.com.uy/bases/consultas-tributarias/6679-2025"
+          ],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "Texto Ordenado 2023, Título 10: tasa básica y servicios por internet utilizados en el país."
+        }
+      ]
+    },
+    {
+      "codigo": "VE",
+      "nombre": "Venezuela",
+      "moneda": "VES",
+      "cargos": [
+        {
+          "id": "iva",
+          "nombre": "IVA",
+          "clase": "impuesto",
+          "porcentaje": null,
+          "base": "precio_base",
+          "opcional": false,
+          "estado": "sin_verificar",
+          "fuentes": [],
+          "fecha_verificacion": "2026-12-22",
+          "nota": "No se pudo abrir una fuente oficial del SENIAT. Según la prensa, una reforma que grava los servicios digitales pasó su primera discusión el 9 de diciembre de 2026. Tampoco se confirmó si se cobra el IGTF."
+        }
+      ]
+    }
+  ]
+}
