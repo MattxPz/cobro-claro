@@ -1,6 +1,7 @@
 use motor::{
-    AntiguedadTasa, Aviso, Cobro, CostoReal, DatosMoneda, ErrorMotor, Fecha, Moneda,
-    PruebaPorTerminar, SolicitudCosto, Suscripcion, TotalMoneda,
+    AntiguedadTasa, Aviso, Cobro, CobroCompartido, CostoReal, DatosMoneda, DesglosesAumento,
+    ErrorMotor, Fecha, Moneda, PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, Saldo,
+    SolicitudCosto, Suscripcion, Tasa, TotalMoneda, VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -26,7 +27,11 @@ where
     valor.to_rust().map_err(entrada_invalida)
 }
 
-fn leer_lista(valores: &[Ts<Suscripcion>]) -> Result<Vec<Suscripcion>, JsValue> {
+fn leer_lista<T>(valores: &[Ts<T>]) -> Result<Vec<T>, JsValue>
+where
+    T: Tsify + DeserializeOwned,
+    T::JsType: Clone,
+{
     valores.iter().map(leer).collect()
 }
 
@@ -36,6 +41,14 @@ fn escribir<T: Tsify + Serialize>(valor: T) -> Result<Ts<T>, JsValue> {
 
 fn escribir_lista<T: Tsify + Serialize>(valores: Vec<T>) -> Result<Vec<Ts<T>>, JsValue> {
     valores.into_iter().map(escribir).collect()
+}
+
+fn leer_moneda(texto: &str) -> Result<Moneda, JsValue> {
+    Moneda::TODAS
+        .iter()
+        .copied()
+        .find(|moneda| format!("{moneda:?}") == texto)
+        .ok_or_else(|| entrada_invalida(texto))
 }
 
 fn leer_fecha(texto: &str) -> Result<Fecha, JsValue> {
@@ -127,4 +140,112 @@ pub fn costo_real(solicitud: Ts<SolicitudCosto>) -> Result<Ts<CostoReal>, JsValu
 #[wasm_bindgen]
 pub fn antiguedad_tasa(fecha: &str, hoy: &str) -> Result<Ts<AntiguedadTasa>, JsValue> {
     escribir(motor::antiguedad_tasa(leer_fecha(fecha)?, leer_fecha(hoy)?))
+}
+
+#[wasm_bindgen]
+pub fn corregir_precio(
+    suscripcion: Ts<Suscripcion>,
+    precio: Ts<PrecioVigente>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    let nueva = motor::corregir_precio(&leer(&suscripcion)?, leer(&precio)?);
+    escribir(nueva.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn registrar_cambio_de_precio(
+    suscripcion: Ts<Suscripcion>,
+    precio: Ts<PrecioVigente>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    let nueva = motor::registrar_cambio_de_precio(&leer(&suscripcion)?, leer(&precio)?);
+    escribir(nueva.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn guardar_tasas_de_cobro(
+    suscripcion: Ts<Suscripcion>,
+    fecha: &str,
+    hoy: &str,
+    tasas: Vec<Ts<Tasa>>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    let nueva = motor::guardar_tasas_de_cobro(
+        &leer(&suscripcion)?,
+        leer_fecha(fecha)?,
+        leer_fecha(hoy)?,
+        leer_lista(&tasas)?,
+    );
+    escribir(nueva.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn variaciones_de_precio(
+    suscripcion: Ts<Suscripcion>,
+    hoy: &str,
+) -> Result<Ts<VariacionesPrecio>, JsValue> {
+    let variaciones = motor::variaciones_de_precio(&leer(&suscripcion)?, leer_fecha(hoy)?);
+    escribir(variaciones.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn desgloses_de_aumento(
+    suscripcion: Ts<Suscripcion>,
+    #[wasm_bindgen(unchecked_param_type = "Moneda")] moneda: &str,
+    hoy: &str,
+) -> Result<Ts<DesglosesAumento>, JsValue> {
+    let desgloses =
+        motor::desgloses_de_aumento(&leer(&suscripcion)?, leer_moneda(moneda)?, leer_fecha(hoy)?);
+    escribir(desgloses.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn registrar_reparto(
+    suscripcion: Ts<Suscripcion>,
+    reparto: Ts<Reparto>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    let nueva = motor::registrar_reparto(&leer(&suscripcion)?, leer(&reparto)?);
+    escribir(nueva.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn dividir_cobro(
+    suscripcion: Ts<Suscripcion>,
+    fecha: &str,
+    costo: Ts<CostoReal>,
+) -> Result<Option<Ts<CobroCompartido>>, JsValue> {
+    motor::dividir_cobro(&leer(&suscripcion)?, leer_fecha(fecha)?, &leer(&costo)?)
+        .map_err(lanzar)?
+        .map(escribir)
+        .transpose()
+}
+
+#[wasm_bindgen]
+pub fn registrar_pago(
+    cobro: Ts<CobroCompartido>,
+    participante_id: &str,
+    monto: i64,
+) -> Result<Ts<CobroCompartido>, JsValue> {
+    let nuevo = motor::registrar_pago(&leer(&cobro)?, participante_id, monto);
+    escribir(nuevo.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn marcar_pagado(
+    cobro: Ts<CobroCompartido>,
+    participante_id: &str,
+) -> Result<Ts<CobroCompartido>, JsValue> {
+    let nuevo = motor::marcar_pagado(&leer(&cobro)?, participante_id);
+    escribir(nuevo.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn pagos_pendientes(
+    suscripcion: Ts<Suscripcion>,
+    cobro: Ts<CobroCompartido>,
+) -> Result<Vec<Ts<PagoPendiente>>, JsValue> {
+    let pendientes = motor::pagos_pendientes(&leer(&suscripcion)?, &leer(&cobro)?);
+    escribir_lista(pendientes.map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn saldos(cobros: Vec<Ts<CobroCompartido>>) -> Result<Vec<Ts<Saldo>>, JsValue> {
+    escribir_lista(motor::saldos(&leer_lista(&cobros)?).map_err(lanzar)?)
 }

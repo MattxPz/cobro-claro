@@ -23,6 +23,14 @@ impl Decimal {
     pub(crate) fn fraccion(self) -> BigRational {
         BigRational::new(self.0.mantissa().into(), 10_i128.pow(self.0.scale()).into())
     }
+
+    pub(crate) fn redondeado(valor: &BigRational, decimales: u8) -> Option<Self> {
+        let escala = BigRational::from_integer(10_i128.pow(decimales.into()).into());
+        let mantisa = i128::try_from((valor * escala).round().to_integer()).ok()?;
+        rust_decimal::Decimal::try_from_i128_with_scale(mantisa, decimales.into())
+            .ok()
+            .map(Self)
+    }
 }
 
 impl FromStr for Decimal {

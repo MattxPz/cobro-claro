@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::{
-    Aviso, Ciclo, Cobro, ErrorMotor, Estado, Fecha, Moneda, PruebaPorTerminar, Suscripcion,
-    TotalMoneda,
+    Aviso, Ciclo, Cobro, ErrorMotor, Estado, Fecha, Moneda, PrecioVigente, PruebaPorTerminar,
+    Suscripcion, TotalMoneda,
 };
 
 pub const MAX_DIAS_ANTICIPACION: u32 = 365;
@@ -32,14 +32,31 @@ fn paso(suscripcion: &Suscripcion) -> Result<Paso, ErrorMotor> {
     }
 }
 
-fn validar(suscripcion: &Suscripcion) -> Result<(), ErrorMotor> {
+pub(crate) fn validar(suscripcion: &Suscripcion) -> Result<(), ErrorMotor> {
     paso(suscripcion)?;
-    if suscripcion.precio < 0 {
+    let precios = &suscripcion.precios;
+    let suscripcion_id = || suscripcion.id.clone();
+    if precios.iter().any(|precio| precio.monto < 0) {
         return Err(ErrorMotor::PrecioNegativo {
-            suscripcion_id: suscripcion.id.clone(),
+            suscripcion_id: suscripcion_id(),
         });
     }
-    Ok(())
+    if !precios.is_sorted_by(|a, b| a.desde < b.desde) {
+        return Err(ErrorMotor::PreciosDesordenados {
+            suscripcion_id: suscripcion_id(),
+        });
+    }
+    precio_vigente(suscripcion, suscripcion.primer_cobro).map(|_| ())
+}
+
+fn precio_vigente(suscripcion: &Suscripcion, fecha: Fecha) -> Result<&PrecioVigente, ErrorMotor> {
+    suscripcion
+        .precios
+        .iter()
+        .rfind(|precio| precio.desde <= fecha)
+        .ok_or_else(|| ErrorMotor::SinPrecioInicial {
+            suscripcion_id: suscripcion.id.clone(),
+        })
 }
 
 fn validar_lista(suscripciones: &[Suscripcion]) -> Result<(), ErrorMotor> {
@@ -86,24 +103,59 @@ fn fechas_desde(
         .skip_while(move |(_, fecha)| *fecha < desde))
 }
 
-fn cobro(suscripcion: &Suscripcion, numero: i64, fecha: Fecha) -> Cobro {
-    Cobro {
+fn cobro(suscripcion: &Suscripcion, numero: i64, fecha: Fecha) -> Result<Cobro, ErrorMotor> {
+    let precio = precio_vigente(suscripcion, fecha)?;
+    Ok(Cobro {
         suscripcion_id: suscripcion.id.clone(),
         fecha,
-        monto: suscripcion.precio,
-        moneda: suscripcion.moneda,
+        monto: precio.monto,
+        moneda: precio.moneda,
         fin_de_prueba: numero == 0 && suscripcion.empezo_como_prueba,
+        tasas: suscripcion
+            .tasas_de_cobros
+            .iter()
+            .find(|guardadas| guardadas.fecha == fecha)
+            .map(|guardadas| guardadas.tasas.clone())
+            .unwrap_or_default(),
+    })
+}
+
+pub(crate) fn ultimo_cobro_hasta(
+    suscripcion: &Suscripcion,
+    hasta: Fecha,
+) -> Result<Option<Cobro>, ErrorMotor> {
+    let paso = paso(suscripcion)?;
+    let primera = suscripcion.primer_cobro;
+    if hasta < primera {
+        return Ok(None);
     }
+    let mayor = match paso {
+        Paso::Dias(dias) => primera.dias_hasta(hasta) / dias,
+        Paso::Meses(meses) => primera.meses_de_calendario_hasta(hasta) / meses,
+    };
+    (0..=mayor)
+        .rev()
+        .filter_map(|numero| Some((numero, fecha_numero(primera, paso, numero)?)))
+        .find(|(_, fecha)| *fecha <= hasta)
+        .map(|(numero, fecha)| cobro(suscripcion, numero, fecha))
+        .transpose()
+}
+
+pub(crate) fn cobro_en(suscripcion: &Suscripcion, fecha: Fecha) -> Result<Cobro, ErrorMotor> {
+    ultimo_cobro_hasta(suscripcion, fecha)?
+        .filter(|cobro| cobro.fecha == fecha)
+        .ok_or(ErrorMotor::CobroInexistente { fecha })
 }
 
 fn cobros_de(
     suscripcion: &Suscripcion,
     desde: Fecha,
     hasta: Fecha,
-) -> Result<impl Iterator<Item = Cobro>, ErrorMotor> {
-    Ok(fechas_desde(suscripcion, desde)?
+) -> Result<Vec<Cobro>, ErrorMotor> {
+    fechas_desde(suscripcion, desde)?
         .take_while(move |(_, fecha)| *fecha <= hasta)
-        .map(|(numero, fecha)| cobro(suscripcion, numero, fecha)))
+        .map(|(numero, fecha)| cobro(suscripcion, numero, fecha))
+        .collect()
 }
 
 pub fn proximo_cobro(suscripcion: &Suscripcion, desde: Fecha) -> Result<Option<Cobro>, ErrorMotor> {
@@ -113,8 +165,8 @@ pub fn proximo_cobro(suscripcion: &Suscripcion, desde: Fecha) -> Result<Option<C
     }
     fechas_desde(suscripcion, desde)?
         .next()
-        .map(|(numero, fecha)| Some(cobro(suscripcion, numero, fecha)))
         .ok_or(ErrorMotor::FechaFueraDeRango)
+        .and_then(|(numero, fecha)| cobro(suscripcion, numero, fecha).map(Some))
 }
 
 pub fn cobros_entre(
@@ -144,15 +196,18 @@ pub fn pruebas_por_terminar(
         .filter(|suscripcion| suscripcion.empezo_como_prueba)
         .filter_map(|suscripcion| {
             let restantes = u32::try_from(hoy.dias_hasta(suscripcion.primer_cobro)).ok()?;
-            (restantes <= dias).then(|| PruebaPorTerminar {
-                suscripcion_id: suscripcion.id.clone(),
-                fecha_fin: suscripcion.primer_cobro,
-                dias_restantes: restantes,
-                monto: suscripcion.precio,
-                moneda: suscripcion.moneda,
+            (restantes <= dias).then(|| {
+                let precio = precio_vigente(suscripcion, suscripcion.primer_cobro)?;
+                Ok(PruebaPorTerminar {
+                    suscripcion_id: suscripcion.id.clone(),
+                    fecha_fin: suscripcion.primer_cobro,
+                    dias_restantes: restantes,
+                    monto: precio.monto,
+                    moneda: precio.moneda,
+                })
             })
         })
-        .collect();
+        .collect::<Result<_, _>>()?;
     pruebas.sort_by(|a, b| (a.fecha_fin, &a.suscripcion_id).cmp(&(b.fecha_fin, &b.suscripcion_id)));
     Ok(pruebas)
 }
@@ -199,8 +254,8 @@ pub fn avisos_pendientes(
     Ok(avisos)
 }
 
-fn equivalente_mensual(suscripcion: &Suscripcion) -> Result<i64, ErrorMotor> {
-    let precio = i128::from(suscripcion.precio);
+fn equivalente_mensual(suscripcion: &Suscripcion, cobro: &Cobro) -> Result<i64, ErrorMotor> {
+    let precio = i128::from(cobro.monto);
     let (numerador, denominador) = match paso(suscripcion)? {
         Paso::Meses(meses) => (precio, i128::from(meses)),
         Paso::Dias(dias) => (
@@ -210,12 +265,12 @@ fn equivalente_mensual(suscripcion: &Suscripcion) -> Result<i64, ErrorMotor> {
     };
     i64::try_from((numerador * 2 + denominador) / (denominador * 2)).map_err(|_| {
         ErrorMotor::Desbordamiento {
-            moneda: suscripcion.moneda,
+            moneda: cobro.moneda,
         }
     })
 }
 
-fn sumar(total: i64, monto: i64, moneda: Moneda) -> Result<i64, ErrorMotor> {
+pub(crate) fn sumar(total: i64, monto: i64, moneda: Moneda) -> Result<i64, ErrorMotor> {
     total
         .checked_add(monto)
         .ok_or(ErrorMotor::Desbordamiento { moneda })
@@ -230,17 +285,24 @@ pub fn totales_del_mes(
     let inicio = Fecha::nueva(anio, mes, 1).map_err(|_| ErrorMotor::MesInvalido { anio, mes })?;
     let fin = inicio.fin_de_mes();
     let mut totales = BTreeMap::new();
-    for suscripcion in activas(suscripciones).filter(|s| s.primer_cobro <= fin) {
-        let moneda = suscripcion.moneda;
+    let mut agregar = |moneda, cobrado, prorrateado| {
         let total = totales.entry(moneda).or_insert(TotalMoneda {
             moneda,
             cobrado: 0,
             prorrateado: 0,
         });
+        total.cobrado = sumar(total.cobrado, cobrado, moneda)?;
+        total.prorrateado = sumar(total.prorrateado, prorrateado, moneda)?;
+        Ok(())
+    };
+    for suscripcion in activas(suscripciones) {
+        let Some(ultimo) = ultimo_cobro_hasta(suscripcion, fin)? else {
+            continue;
+        };
         for cobro in cobros_de(suscripcion, inicio, fin)? {
-            total.cobrado = sumar(total.cobrado, cobro.monto, moneda)?;
+            agregar(cobro.moneda, cobro.monto, 0)?;
         }
-        total.prorrateado = sumar(total.prorrateado, equivalente_mensual(suscripcion)?, moneda)?;
+        agregar(ultimo.moneda, 0, equivalente_mensual(suscripcion, &ultimo)?)?;
     }
     Ok(totales.into_values().collect())
 }

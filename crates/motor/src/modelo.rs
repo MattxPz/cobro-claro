@@ -22,6 +22,82 @@ pub enum Estado {
     Cancelada,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct PrecioVigente {
+    pub desde: Fecha,
+    pub monto: i64,
+    pub moneda: Moneda,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct TasasDeCobro {
+    pub fecha: Fecha,
+    pub tasas: Vec<Tasa>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct Participante {
+    pub id: String,
+    pub nombre: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct PartePorcentaje {
+    pub participante_id: String,
+    pub porcentaje: Decimal,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct MontoFijo {
+    pub participante_id: String,
+    pub monto: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "tipo", rename_all = "snake_case")]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub enum Division {
+    PartesIguales {
+        participantes: Vec<String>,
+    },
+    Porcentajes {
+        partes: Vec<PartePorcentaje>,
+    },
+    MontosFijos {
+        moneda: Moneda,
+        montos: Vec<MontoFijo>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct Reparto {
+    pub desde: Fecha,
+    pub pagador: String,
+    pub division: Division,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(
     feature = "typescript",
@@ -32,8 +108,7 @@ pub struct Suscripcion {
     pub id: String,
     pub nombre: String,
     pub categoria: String,
-    pub precio: i64,
-    pub moneda: Moneda,
+    pub precios: Vec<PrecioVigente>,
     pub ciclo: Ciclo,
     pub primer_cobro: Fecha,
     pub empezo_como_prueba: bool,
@@ -41,6 +116,15 @@ pub struct Suscripcion {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", tsify(optional))]
     pub enlace_cancelacion: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub tasas_de_cobros: Vec<TasasDeCobro>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub participantes: Vec<Participante>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub repartos: Vec<Reparto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +139,9 @@ pub struct Cobro {
     pub monto: i64,
     pub moneda: Moneda,
     pub fin_de_prueba: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub tasas: Vec<Tasa>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -214,4 +301,131 @@ pub struct CostoReal {
 pub struct AntiguedadTasa {
     pub dias: u32,
     pub vieja: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "estado", rename_all = "snake_case")]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub enum VariacionPrecio {
+    SinDatos,
+    NoComparables {
+        anterior: PrecioVigente,
+        actual: PrecioVigente,
+    },
+    Comparable {
+        anterior: PrecioVigente,
+        actual: PrecioVigente,
+        diferencia: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "typescript", tsify(optional))]
+        porcentaje: Option<Decimal>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct VariacionesPrecio {
+    pub desde_anterior: VariacionPrecio,
+    pub ultimos_12_meses: VariacionPrecio,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "estado", rename_all = "snake_case")]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub enum DesgloseAumento {
+    SinDatos,
+    NoComparables {
+        moneda_anterior: Moneda,
+        moneda_actual: Moneda,
+    },
+    Comparable {
+        moneda: Moneda,
+        cobro_anterior: Fecha,
+        cobro_actual: Fecha,
+        monto_anterior: i64,
+        monto_actual: i64,
+        aumento: i64,
+        por_servicio: i64,
+        por_tipo_de_cambio: i64,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct DesglosesAumento {
+    pub desde_anterior: DesgloseAumento,
+    pub ultimos_12_meses: DesgloseAumento,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct Parte {
+    pub participante_id: String,
+    pub monto: i64,
+    pub pagado: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CobroCompartido {
+    pub suscripcion_id: String,
+    pub fecha: Fecha,
+    pub moneda: Moneda,
+    pub total: i64,
+    pub pagador: String,
+    pub partes: Vec<Parte>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct PagoPendiente {
+    pub participante_id: String,
+    pub nombre: String,
+    pub servicio: String,
+    pub fecha_cobro: Fecha,
+    pub moneda: Moneda,
+    pub monto: i64,
+    pub importe: Decimal,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct Saldo {
+    pub participante_id: String,
+    pub moneda: Moneda,
+    pub le_deben: i64,
+    pub debe: i64,
+    pub saldo: i64,
 }

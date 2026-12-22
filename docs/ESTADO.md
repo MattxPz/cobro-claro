@@ -7,6 +7,13 @@
   mes, con pruebas de casos difíciles y de propiedades.
 - `costo_real` en el motor: conversión pasando por el dólar, impuestos, comisión de la
   tarjeta y desglose completo. `antiguedad_tasa` dice cuántos días tiene una tasa.
+- Historial de precios en `historial.rs`: corregir un precio, registrar un cambio, guardar las
+  tasas de un cobro pasado, variación desde el precio anterior y en 12 meses, y desglose del
+  aumento entre servicio y tipo de cambio.
+- Cuentas compartidas en `compartido.rs`: repartos con fecha, división del costo real, pagos
+  parciales, pagos pendientes y saldos por persona y moneda.
+- `mensajeParaPedirPago` en `apps/web/src/mensajes.ts` arma el texto para pedir un pago. No
+  envía nada.
 - Tasas en `apps/web/src/tasas`: DolarApi, tasa manual, elección entre varias tasas y
   última tasa guardada en `localStorage`. Se usa con `crearServicioTasas`.
 - Perfiles de diez países en `datos/paises.json`, con esquema en `paises.schema.json`.
@@ -22,11 +29,20 @@
   editados.
 - Confirmar en fuente oficial el IVA a servicios digitales de Bolivia y Venezuela. Están en
   `sin_verificar` y el motor devuelve `porcentaje_ausente` hasta que la persona lo escriba.
+- Guardar cada `CobroCompartido` y diseñar las pantallas de historial y cuentas compartidas.
 - Mostrar o enviar los avisos y recordar cuáles ya se vieron.
 - App de Android.
 
 ## Para la próxima sesión
 
+- `Suscripcion` ya no tiene `precio` ni `moneda`: usa `precios`, ordenados por fecha. El
+  primero debe regir desde el primer cobro o antes.
+- Para dividir un cobro: calcula `costo_real` con el `monto`, la `moneda` y las `tasas` del
+  `Cobro`, y pasa el resultado a `dividir_cobro`. Guarda lo que devuelve: es el registro de la
+  deuda y no se debe volver a calcular.
+- Las funciones que editan devuelven una copia nueva; la web debe guardarla.
+- Quien sale de una cuenta se quita del reparto nuevo, pero sigue en `participantes` para
+  conservar su nombre en los cobros anteriores.
 - `saludo` es temporal: elimínalo junto con `App.svelte` actual al hacer la interfaz.
 - Ecuador usa el dólar y Perú no está en DolarApi: Perú solo funciona con tasa manual.
 - DolarApi pide citar el servicio: la interfaz debe mostrar `fuente` junto a la tasa.

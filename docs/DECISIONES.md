@@ -138,3 +138,64 @@ inflar el costo de la mayoría.
 
 El esquema es un archivo JSON Schema estándar y solo se usa en las pruebas, así que no pesa
 en la web.
+
+## El precio vive en un historial
+
+`precios` reemplaza a `precio` y `moneda`. Corregir exige una fecha existente y registrar, una
+nueva, para que un error no parezca un aumento. Los cambios futuros se pueden registrar antes.
+
+## El prorrateo usa el precio del último cobro
+
+En un plan anual, un aumento a mitad de año no cambia lo que ya se pagó.
+
+## Variación de precio
+
+Compara el precio vigente hoy con la entrada anterior y con el vigente hace 12 meses. Los
+porcentajes llevan dos decimales. Desde un precio de cero hay diferencia, pero no porcentaje.
+
+## Método para separar el aumento
+
+Se comparan dos cobros, con precios `P0` y `P1` y tipos de cambio `T0` y `T1`:
+
+- Aumento: `P1 × T1 − P0 × T0`, con cada monto ya redondeado a la unidad mínima.
+- Por el servicio: `(P1 − P0) × (T0 + T1) / 2`, redondeado.
+- Por el tipo de cambio: el aumento menos la parte del servicio.
+
+El promedio reparte por igual el efecto conjunto, sin favorecer a ninguna causa. La resta
+garantiza la suma exacta; su redondeo queda en la parte del cambio. Si el tipo de cambio es
+igual, todo el aumento es del servicio.
+
+## El desglose del aumento no incluye impuestos ni comisión
+
+Un cambio de impuestos sería una tercera causa. Se usa el precio convertido, y a la tasa se le
+descuentan los cargos que ya trae.
+
+## Qué cobros compara el desglose
+
+El último cobro hasta hoy, contra el último anterior al precio actual y contra el último de
+hace 12 meses o más. Si falta un cobro o su tasa, el resultado es `sin_datos`.
+
+## Unidades sobrantes al dividir
+
+Cada parte se redondea hacia abajo y las unidades que faltan van, de una en una, a las
+fracciones mayores. Los empates siguen el orden de la lista: en partes iguales, los primeros.
+
+## Con montos fijos, el pagador asume el resto
+
+El costo real cambia cada mes con la tasa. El pagador no lleva monto fijo y cubre la
+diferencia. Si los montos superan el cobro, el motor devuelve un error.
+
+## Un cobro dividido es un registro cerrado
+
+`CobroCompartido` guarda total, pagador y partes. Corregir un precio o cambiar el reparto no
+toca deudas ya generadas. La parte del pagador nace pagada.
+
+## Saldo por persona y moneda
+
+Es lo que le deben menos lo que debe. No se convierte entre monedas, y los saldos de cada
+moneda suman cero.
+
+## El texto para pedir el pago vive en `textos.ts`
+
+El motor devuelve nombre, servicio e importe exacto; la web solo da formato. Así los textos
+visibles siguen en un solo archivo.

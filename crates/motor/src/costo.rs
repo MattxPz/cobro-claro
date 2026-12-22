@@ -16,15 +16,15 @@ struct CargoExacto<'a> {
     incluido_en: Option<Inclusion>,
 }
 
-fn entero(valor: i64) -> BigRational {
+pub(crate) fn entero(valor: i64) -> BigRational {
     BigRational::from_integer(valor.into())
 }
 
-fn proporcion(porcentaje: Decimal) -> BigRational {
+pub(crate) fn proporcion(porcentaje: Decimal) -> BigRational {
     porcentaje.fraccion() / entero(100)
 }
 
-fn redondear(valor: &BigRational, moneda: Moneda) -> Result<i64, ErrorMotor> {
+pub(crate) fn redondear(valor: &BigRational, moneda: Moneda) -> Result<i64, ErrorMotor> {
     i64::try_from(valor.round().to_integer()).map_err(|_| ErrorMotor::Desbordamiento { moneda })
 }
 
@@ -69,9 +69,34 @@ fn por_dolar_sin_cargos(tasa: Option<&Tasa>) -> Result<BigRational, ErrorMotor> 
     Ok(tasa.por_dolar.fraccion() / factor)
 }
 
-fn en_unidades_de(monto: i64, origen: Moneda, destino: Moneda) -> BigRational {
-    entero(monto) * entero(10_i64.pow(destino.decimales().into()))
+fn tasas_del_par(
+    tasas: &[Tasa],
+    origen: Moneda,
+    destino: Moneda,
+) -> Result<(Option<&Tasa>, Option<&Tasa>), ErrorMotor> {
+    if origen == destino {
+        return Ok((None, None));
+    }
+    Ok((buscar_tasa(tasas, origen)?, buscar_tasa(tasas, destino)?))
+}
+
+pub(crate) fn tipo_de_cambio(
+    tasas: &[Tasa],
+    origen: Moneda,
+    destino: Moneda,
+) -> Result<BigRational, ErrorMotor> {
+    let (tasa_origen, tasa_destino) = tasas_del_par(tasas, origen, destino)?;
+    Ok(entero(10_i64.pow(destino.decimales().into()))
         / entero(10_i64.pow(origen.decimales().into()))
+        * por_dolar_sin_cargos(tasa_destino)?
+        / por_dolar_sin_cargos(tasa_origen)?)
+}
+
+pub(crate) fn validar_tasas(tasas: &[Tasa]) -> Result<(), ErrorMotor> {
+    for tasa in tasas {
+        por_dolar_sin_cargos(buscar_tasa(tasas, tasa.moneda)?)?;
+    }
+    Ok(())
 }
 
 fn entra_en_la_base(impuesto: &Cargo, cargo: &Cargo) -> bool {
@@ -178,14 +203,7 @@ pub fn costo_real(solicitud: &SolicitudCosto) -> Result<CostoReal, ErrorMotor> {
     if solicitud.precio < 0 {
         return Err(ErrorMotor::MontoNegativo);
     }
-    let (tasa_origen, tasa_destino) = if origen == destino {
-        (None, None)
-    } else {
-        (
-            buscar_tasa(&solicitud.tasas, origen)?,
-            buscar_tasa(&solicitud.tasas, destino)?,
-        )
-    };
+    let (_, tasa_destino) = tasas_del_par(&solicitud.tasas, origen, destino)?;
     let incluidos_en_tasa: HashSet<&str> = tasa_destino
         .iter()
         .flat_map(|tasa| &tasa.cargos_incluidos)
@@ -193,9 +211,7 @@ pub fn costo_real(solicitud: &SolicitudCosto) -> Result<CostoReal, ErrorMotor> {
         .collect();
     let exactos = cargos_exactos(solicitud, &incluidos_en_tasa)?;
 
-    let precio_base = en_unidades_de(solicitud.precio, origen, destino)
-        * por_dolar_sin_cargos(tasa_destino)?
-        / por_dolar_sin_cargos(tasa_origen)?
+    let precio_base = entero(solicitud.precio) * tipo_de_cambio(&solicitud.tasas, origen, destino)?
         / uno_mas_incluidos(&exactos, |inclusion| inclusion == Inclusion::Precio);
 
     let mut precio_convertido = redondear(

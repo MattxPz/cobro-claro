@@ -208,10 +208,10 @@ fn anticipacion_cero_y_anticipacion_excesiva() {
 #[test]
 fn totales_por_moneda_con_y_sin_decimales() {
     let mut semanal = suscripcion("a", Ciclo::Semanal, "2026-12-01");
-    semanal.precio = 100;
+    semanal.precios[0].monto = 100;
     let mut anual = suscripcion("b", Ciclo::Anual, "2026-03-15");
-    anual.moneda = Moneda::CLP;
-    anual.precio = 10_000;
+    anual.precios[0].moneda = Moneda::CLP;
+    anual.precios[0].monto = 10_000;
     let futura = suscripcion("c", Ciclo::Mensual, "2027-01-01");
     let totales = totales_del_mes(&[anual, semanal, futura], 2026, 12).unwrap();
     let resumen: Vec<_> = totales
@@ -226,7 +226,7 @@ fn totales_por_moneda_con_y_sin_decimales() {
 #[test]
 fn prorrateo_redondea_la_mitad_hacia_arriba() {
     let mut s = suscripcion("a", Ciclo::CadaNMeses { meses: 2 }, "2026-01-01");
-    s.precio = 5;
+    s.precios[0].monto = 5;
     assert_eq!(totales_del_mes(&[s], 2026, 1).unwrap()[0].prorrateado, 3);
 }
 
@@ -234,7 +234,7 @@ fn prorrateo_redondea_la_mitad_hacia_arriba() {
 fn las_sumas_que_se_desbordan_devuelven_error() {
     let grande = |id| {
         let mut s = suscripcion(id, Ciclo::Mensual, "2026-01-01");
-        s.precio = i64::MAX;
+        s.precios[0].monto = i64::MAX;
         s
     };
     assert_eq!(
@@ -252,7 +252,7 @@ fn las_sumas_que_se_desbordan_devuelven_error() {
 fn entradas_invalidas() {
     let hoy = fecha("2026-12-22");
     let mut negativa = suscripcion("a", Ciclo::Mensual, "2026-12-22");
-    negativa.precio = -1;
+    negativa.precios[0].monto = -1;
     assert_eq!(
         proximo_cobro(&negativa, hoy),
         Err(ErrorMotor::PrecioNegativo {
