@@ -9,5 +9,8 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-motor.workspace = true
+motor = { workspace = true, features = ["typescript"] }
+serde.workspace = true
+serde-wasm-bindgen.workspace = true
+tsify.workspace = true
 wasm-bindgen.workspace = true
