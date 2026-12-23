@@ -213,3 +213,45 @@ Tiene licencia SIL OFL, cifras tabulares y los signos del español. Es un solo a
 ## `tokens.css` es la única fuente de valores visuales
 
 La web y la pantalla de referencia usan el mismo archivo, así no se separan con el tiempo.
+
+## La agenda y los totales se calculan en el motor
+
+La línea necesita días vacíos, totales en la moneda propia y qué precio subió. Un cobro sin tasa
+devuelve `no_disponible` y se cuenta aparte, así no suma cero ni detiene a los demás.
+
+## Lectura de montos escritos
+
+El motor recibe el separador decimal del país. Si «8.99» no puede ser un separador de miles, se lee
+como decimal. Cuando hay un separador, el formulario muestra cómo se guardará.
+
+## Un solo documento en IndexedDB
+
+Con decenas de suscripciones basta, y cada cambio es atómico: importar una copia reemplaza todo o
+nada. `Almacen` tiene tres operaciones, fáciles de repetir en Android.
+
+## La copia usa `{ "entero": "123" }` para los importes
+
+JSON no tiene enteros grandes. Al importar, el motor valida las suscripciones y las deudas con las
+mismas reglas de siempre, y los enlaces deben ser `http` o `https`.
+
+## Un porcentaje sin verificar se omite y se avisa
+
+El motor no supone cero. La interfaz quita ese cargo y dice en cada pantalla que falta.
+
+## Centavos ocultos en ARS, COP y CLP
+
+Los costos estimados se muestran en enteros; las deudas compartidas, exactas. Un desglose puede
+diferir en una unidad a la vista.
+
+## Números de Brasil en `pt-BR`
+
+`es-BR` escribe «1,250.50», al revés de como se usa en Brasil. Las fechas siguen en español.
+
+## Rutas con `#`
+
+Funcionan en cualquier alojamiento estático sin configurar el servidor.
+
+## Playwright para las pruebas de punta a punta
+
+jsdom no tiene IndexedDB ni diálogos. Las pruebas usan la versión compilada, una fecha fija y una
+respuesta simulada de DolarApi.

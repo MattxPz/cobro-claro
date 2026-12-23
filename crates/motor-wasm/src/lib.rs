@@ -1,7 +1,8 @@
 use motor::{
-    AntiguedadTasa, Aviso, Cobro, CobroCompartido, CostoReal, DatosMoneda, DesglosesAumento,
-    ErrorMotor, Fecha, Moneda, PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, Saldo,
-    SolicitudCosto, Suscripcion, Tasa, TotalMoneda, VariacionesPrecio,
+    AntiguedadTasa, Aviso, Cobro, CobroCompartido, CobroConCosto, Contexto, CostoReal, DatosMoneda,
+    DesglosesAumento, DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda,
+    PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto,
+    Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -53,11 +54,6 @@ fn leer_moneda(texto: &str) -> Result<Moneda, JsValue> {
 
 fn leer_fecha(texto: &str) -> Result<Fecha, JsValue> {
     texto.parse().map_err(lanzar)
-}
-
-#[wasm_bindgen]
-pub fn saludo() -> String {
-    motor::saludo()
 }
 
 #[wasm_bindgen]
@@ -248,4 +244,123 @@ pub fn pagos_pendientes(
 #[wasm_bindgen]
 pub fn saldos(cobros: Vec<Ts<CobroCompartido>>) -> Result<Vec<Ts<Saldo>>, JsValue> {
     escribir_lista(motor::saldos(&leer_lista(&cobros)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn leer_decimal(texto: &str, separador: char) -> Result<String, JsValue> {
+    Ok(motor::leer_decimal(texto, separador)
+        .map_err(lanzar)?
+        .to_string())
+}
+
+#[wasm_bindgen]
+pub fn leer_monto(
+    texto: &str,
+    #[wasm_bindgen(unchecked_param_type = "Moneda")] moneda: &str,
+    separador: char,
+) -> Result<i64, JsValue> {
+    motor::leer_monto(texto, leer_moneda(moneda)?, separador).map_err(lanzar)
+}
+
+#[wasm_bindgen]
+pub fn importe(
+    monto: i64,
+    #[wasm_bindgen(unchecked_param_type = "Moneda")] moneda: &str,
+) -> Result<String, JsValue> {
+    Ok(motor::importe(monto, leer_moneda(moneda)?)
+        .map_err(lanzar)?
+        .to_string())
+}
+
+#[wasm_bindgen]
+pub fn agenda(
+    suscripciones: Vec<Ts<SuscripcionConCargos>>,
+    contexto: Ts<Contexto>,
+    meses: u32,
+) -> Result<Vec<Ts<MesDeCobros>>, JsValue> {
+    escribir_lista(
+        motor::agenda(&leer_lista(&suscripciones)?, &leer(&contexto)?, meses).map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn proximo_dia(
+    suscripciones: Vec<Ts<SuscripcionConCargos>>,
+    contexto: Ts<Contexto>,
+) -> Result<Option<Ts<DiaDeCobros>>, JsValue> {
+    motor::proximo_dia(&leer_lista(&suscripciones)?, &leer(&contexto)?)
+        .map_err(lanzar)?
+        .map(escribir)
+        .transpose()
+}
+
+#[wasm_bindgen]
+pub fn proximo_con_costo(
+    suscripcion: Ts<SuscripcionConCargos>,
+    contexto: Ts<Contexto>,
+) -> Result<Option<Ts<CobroConCosto>>, JsValue> {
+    motor::proximo_con_costo(&leer(&suscripcion)?, &leer(&contexto)?)
+        .map_err(lanzar)?
+        .map(escribir)
+        .transpose()
+}
+
+#[wasm_bindgen]
+pub fn resumen_de_gastos(
+    suscripciones: Vec<Ts<SuscripcionConCargos>>,
+    contexto: Ts<Contexto>,
+) -> Result<Ts<ResumenGastos>, JsValue> {
+    escribir(
+        motor::resumen_de_gastos(&leer_lista(&suscripciones)?, &leer(&contexto)?)
+            .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn precio_actual(
+    suscripcion: Ts<Suscripcion>,
+    hoy: &str,
+) -> Result<Ts<PrecioVigente>, JsValue> {
+    escribir(motor::precio_actual(&leer(&suscripcion)?, leer_fecha(hoy)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn cambiar_primer_cobro(
+    suscripcion: Ts<Suscripcion>,
+    fecha: &str,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    escribir(motor::cambiar_primer_cobro(&leer(&suscripcion)?, leer_fecha(fecha)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn poner_al_dia(
+    suscripcion: Ts<Suscripcion>,
+    contexto: Ts<Contexto>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    escribir(motor::poner_al_dia(&leer(&suscripcion)?, &leer(&contexto)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn dividir_pendientes(
+    suscripcion: Ts<SuscripcionConCargos>,
+    contexto: Ts<Contexto>,
+    divididos: Vec<String>,
+) -> Result<Ts<DivisionPendiente>, JsValue> {
+    let fechas = divididos
+        .iter()
+        .map(|texto| leer_fecha(texto))
+        .collect::<Result<Vec<_>, _>>()?;
+    escribir(
+        motor::dividir_pendientes(&leer(&suscripcion)?, &leer(&contexto)?, &fechas)
+            .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn validar_suscripciones(
+    suscripciones: Vec<Ts<Suscripcion>>,
+) -> Result<Vec<Ts<Suscripcion>>, JsValue> {
+    let leidas = leer_lista(&suscripciones)?;
+    motor::validar_suscripciones(&leidas).map_err(lanzar)?;
+    escribir_lista(leidas)
 }

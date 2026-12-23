@@ -21,6 +21,8 @@
   --color-seleccion: #16242b;
   --color-sobre-seleccion: #ffffff;
 
+  --color-velo: rgb(16 25 30 / 60%);
+
   --fuente: 'Overpass', sans-serif;
 
   --texto-nav: 0.75rem;
@@ -34,6 +36,8 @@
   --texto-nombre: 1rem;
   --texto-monto: 1.125rem;
   --texto-titular: 2.125rem;
+  --texto-pantalla: 1.75rem;
+  --texto-seccion: 1.25rem;
 
   --peso-normal: 400;
   --peso-medio: 600;
@@ -74,12 +78,13 @@
     --texto-nombre: 1.1875rem;
     --texto-monto: 1.25rem;
     --texto-titular: 2.75rem;
+    --texto-pantalla: 2.25rem;
     --margen-pagina: 3rem;
   }
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema='claro']) {
     --color-fondo: #10191e;
     --color-tinta: #e8eef0;
     --color-suave: #a4b5bc;
@@ -93,6 +98,27 @@
     --color-seleccion: #e8eef0;
     --color-sobre-seleccion: #10191e;
   }
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --color-fondo: #10191e;
+  --color-tinta: #e8eef0;
+  --color-suave: #a4b5bc;
+  --color-raya: #2b3a42;
+  --color-linea: #f28a3c;
+  --color-panel: #43230d;
+  --color-sobre-panel: #ffe6d3;
+  --color-boton: #ffe6d3;
+  --color-sobre-boton: #43230d;
+  --color-foco: #8fd0f5;
+  --color-seleccion: #e8eef0;
+  --color-sobre-seleccion: #10191e;
 }
 
 @media (prefers-reduced-motion: reduce) {

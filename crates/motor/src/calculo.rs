@@ -49,7 +49,10 @@ pub(crate) fn validar(suscripcion: &Suscripcion) -> Result<(), ErrorMotor> {
     precio_vigente(suscripcion, suscripcion.primer_cobro).map(|_| ())
 }
 
-fn precio_vigente(suscripcion: &Suscripcion, fecha: Fecha) -> Result<&PrecioVigente, ErrorMotor> {
+pub(crate) fn precio_vigente(
+    suscripcion: &Suscripcion,
+    fecha: Fecha,
+) -> Result<&PrecioVigente, ErrorMotor> {
     suscripcion
         .precios
         .iter()
@@ -59,7 +62,7 @@ fn precio_vigente(suscripcion: &Suscripcion, fecha: Fecha) -> Result<&PrecioVige
         })
 }
 
-fn validar_lista(suscripciones: &[Suscripcion]) -> Result<(), ErrorMotor> {
+pub(crate) fn validar_lista(suscripciones: &[Suscripcion]) -> Result<(), ErrorMotor> {
     let mut ids = HashSet::new();
     for suscripcion in suscripciones {
         validar(suscripcion)?;
@@ -147,7 +150,7 @@ pub(crate) fn cobro_en(suscripcion: &Suscripcion, fecha: Fecha) -> Result<Cobro,
         .ok_or(ErrorMotor::CobroInexistente { fecha })
 }
 
-fn cobros_de(
+pub(crate) fn cobros_de(
     suscripcion: &Suscripcion,
     desde: Fecha,
     hasta: Fecha,
@@ -254,7 +257,10 @@ pub fn avisos_pendientes(
     Ok(avisos)
 }
 
-fn equivalente_mensual(suscripcion: &Suscripcion, cobro: &Cobro) -> Result<i64, ErrorMotor> {
+pub(crate) fn equivalente_mensual(
+    suscripcion: &Suscripcion,
+    cobro: &Cobro,
+) -> Result<i64, ErrorMotor> {
     let precio = i128::from(cobro.monto);
     let (numerador, denominador) = match paso(suscripcion)? {
         Paso::Meses(meses) => (precio, i128::from(meses)),

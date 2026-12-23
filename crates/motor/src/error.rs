@@ -103,6 +103,9 @@ pub enum ErrorMotor {
         recibida: Moneda,
     },
     PagoInvalido,
+    DecimalesDeMas {
+        moneda: Moneda,
+    },
     PagoExcesivo {
         participante_id: String,
     },

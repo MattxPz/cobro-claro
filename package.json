@@ -13,7 +13,7 @@
     "wasm": "cargo build -p motor-wasm --target wasm32-unknown-unknown --release && wasm-bindgen target/wasm32-unknown-unknown/release/motor_wasm.wasm --out-dir apps/web/src/wasm --target web",
     "dev": "npm run wasm && npm run dev -w apps/web",
     "build": "npm run wasm && npm run build -w apps/web",
-    "test": "cargo test --workspace && npm run wasm && npm run test -w apps/web",
+    "test": "cargo test --workspace && npm run wasm && npm run test -w apps/web && npm run e2e -w apps/web",
     "check": "cargo fmt --all --check && prettier --check . && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p motor-wasm --target wasm32-unknown-unknown -- -D warnings && npm run wasm && npm run check -w apps/web"
   },
   "devDependencies": {

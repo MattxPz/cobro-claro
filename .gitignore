@@ -3,6 +3,7 @@ target/
 dist/
 build/
 coverage/
+apps/web/test-results/
 apps/web/src/wasm/
 
 .env

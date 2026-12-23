@@ -1,0 +1,63 @@
+<script lang="ts">
+  import { estado } from '../estado.svelte';
+  import { enumerar } from '../formatos';
+  import { enlaces, type Ruta } from '../ruta.svelte';
+  import { textos } from '../textos';
+  import Icono from './Icono.svelte';
+
+  const { ruta }: { ruta: Ruta } = $props();
+  const enAjustes = $derived(ruta.pantalla === 'ajustes');
+  const hayDatos = $derived(estado.datos.registros.length > 0);
+</script>
+
+<aside aria-label={textos.avisos.titulo}>
+  {#if estado.fallo}
+    <div class="franja" role="alert">
+      <p><Icono nombre="alerta" />{estado.fallo}</p>
+    </div>
+  {/if}
+  {#if !estado.conectado}
+    <div class="franja" role="status">
+      <p><Icono nombre="sinInternet" />{textos.avisos.sinInternet}</p>
+    </div>
+  {/if}
+  {#if !enAjustes && hayDatos && !estado.consultando && estado.monedasSinTasa.length > 0}
+    <div class="franja">
+      <p>
+        <Icono nombre="alerta" />{textos.avisos.sinTasa(enumerar(estado.monedasSinTasa))}
+      </p>
+      <a class="accion" href={enlaces.ajustes}>{textos.avisos.irAjustes}</a>
+    </div>
+  {/if}
+  {#if !enAjustes && hayDatos && estado.sinVerificar.length > 0}
+    <div class="franja">
+      <p>
+        <Icono nombre="alerta" />{textos.avisos.sinVerificar(
+          enumerar(estado.sinVerificar.map(({ nombre }) => nombre)),
+          estado.pais.nombre,
+        )}
+      </p>
+      <a class="accion" href={enlaces.ajustes}>{textos.avisos.irAjustes}</a>
+    </div>
+  {/if}
+  {#if !enAjustes && !estado.preferencias.confirmado}
+    <div class="franja">
+      <p>{textos.avisos.paisSupuesto(estado.pais.nombre, estado.preferencias.moneda)}</p>
+      <a class="accion" href={enlaces.ajustes}>{textos.avisos.cambiarPais}</a>
+    </div>
+  {/if}
+  <div class="hecho" role="status">
+    {#if estado.anuncio}<p class="franja">
+        <Icono nombre="hecho" />{estado.anuncio}
+      </p>{/if}
+  </div>
+</aside>
+
+<style>
+  p.franja {
+    gap: 0.5rem;
+    font-weight: var(--peso-medio);
+    min-height: var(--alto-tactil);
+    flex-wrap: nowrap;
+  }
+</style>

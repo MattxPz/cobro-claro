@@ -1,0 +1,190 @@
+<script lang="ts">
+  import NotaTasas from '../componentes/NotaTasas.svelte';
+  import { estado } from '../estado.svelte';
+  import { textoCategoria, textoCiclo } from '../formatos';
+  import { enlaces } from '../ruta.svelte';
+  import { textos } from '../textos';
+  import {
+    precio_actual,
+    resumen_de_gastos,
+    type TotalEstimado,
+  } from '../wasm/motor_wasm';
+
+  const t = textos.gastos;
+  const formatos = $derived(estado.formatos);
+  const resumen = $derived(resumen_de_gastos(estado.conCargos, estado.contexto));
+  const mensuales = $derived(
+    new Map(
+      resumen.suscripciones.map(({ suscripcion_id, mensual }) => [
+        suscripcion_id,
+        mensual,
+      ]),
+    ),
+  );
+  const ordenadas = $derived(
+    estado.datos.registros
+      .map(({ suscripcion }) => suscripcion)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+  );
+  const dinero = (monto: bigint) =>
+    formatos.dinero(monto, estado.preferencias.moneda, false);
+
+  function parte(porcentaje: string, mensual: bigint): string {
+    return /[1-9]/.test(porcentaje) || mensual === 0n
+      ? t.porcentaje(formatos.numero(porcentaje))
+      : t.casiNada;
+  }
+</script>
+
+{#snippet total(titulo: string, datos: TotalEstimado, ayuda = '')}
+  <div class="grande">
+    <dt>{titulo}</dt>
+    <dd>
+      {#if datos.cantidad > datos.sin_costo || datos.cantidad === 0}
+        <span class="monto">{dinero(datos.total)}</span>
+      {/if}
+      {#if datos.sin_costo > 0}
+        <span class="sub">
+          {estado.consultando
+            ? textos.comun.calculando
+            : textos.avisos.parcial(datos.sin_costo)}
+        </span>
+      {/if}
+    </dd>
+    {#if ayuda}<dd class="sub ayuda">{ayuda}</dd>{/if}
+  </div>
+{/snippet}
+
+<div class="pantalla">
+  <h1 tabindex="-1">{t.titulo(formatos.mes(estado.hoy))}</h1>
+  {#if estado.datos.registros.length === 0}
+    <p class="vacio">{t.vacio}</p>
+    <a class="boton" href={enlaces.agregar}>{textos.inicio.agregarPrimera}</a>
+  {:else}
+    <dl class="filas totales">
+      {@render total(t.mes, resumen.mes)}
+      {@render total(t.mensual, resumen.mensual, t.mensualAyuda)}
+    </dl>
+    {#if resumen.categorias.length > 0}
+      <section>
+        <h2>{t.categorias}</h2>
+        <ul>
+          {#each resumen.categorias as { categoria, mensual, porcentaje } (categoria)}
+            <li class="categoria">
+              <span class="nombre">
+                {textoCategoria(categoria)}
+                {#if porcentaje}<span class="sub parte">
+                    {parte(porcentaje, mensual)}
+                  </span>{/if}
+              </span>
+              <span class="monto">{dinero(mensual)}</span>
+              {#if porcentaje}
+                <span class="barra" aria-hidden="true">
+                  <span style:width="{porcentaje}%"></span>
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+    <section>
+      <h2>{t.todas}</h2>
+      <ul class="filas">
+        {#each ordenadas as suscripcion (suscripcion.id)}
+          {const precio = $derived(precio_actual(suscripcion, estado.hoy))}
+          {const mensual = $derived(mensuales.get(suscripcion.id))}
+          <li>
+            <a class="fila" href={enlaces.detalle(suscripcion.id)}>
+              <span class="nombre">{suscripcion.nombre}</span>
+              {#if mensual !== undefined}
+                <span class="monto">{dinero(mensual)}</span>
+              {:else}
+                <span class="sub estado">
+                  {suscripcion.estado !== 'activa'
+                    ? textos.estados[suscripcion.estado]
+                    : mensuales.has(suscripcion.id)
+                      ? textos.comun.sinCosto
+                      : t.sinEquivalente}
+                </span>
+              {/if}
+              <span class="sub">
+                {formatos.dinero(precio.monto, precio.moneda)}
+                {textoCiclo(suscripcion.ciclo)}
+              </span>
+              {#if mensual !== undefined}<span class="sub estado">{t.alMes}</span>{/if}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+    <NotaTasas />
+  {/if}
+</div>
+
+<style>
+  .vacio {
+    margin: 0.75rem 0 1.25rem;
+  }
+  .totales {
+    margin-top: 1rem;
+  }
+  .grande {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding: 0.75rem 0;
+  }
+  .grande dd {
+    display: grid;
+    justify-items: end;
+  }
+  .grande .ayuda {
+    grid-column: 1/-1;
+    justify-items: start;
+    max-width: 46ch;
+  }
+  .grande .monto {
+    font-size: var(--texto-dia);
+    font-weight: var(--peso-fuerte);
+  }
+  .categoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 1rem;
+    align-items: center;
+    padding: 0.6rem 0;
+  }
+  .parte {
+    font-weight: var(--peso-normal);
+    margin-left: 0.35rem;
+  }
+  .barra {
+    grid-column: 1/-1;
+    display: block;
+    height: 0.5rem;
+    background: var(--color-raya);
+  }
+  .barra span {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--color-tinta);
+  }
+  .fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    padding: 0.75rem 0;
+    min-height: var(--alto-fila);
+    text-decoration: none;
+  }
+  .fila:hover .nombre {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+  .estado {
+    text-align: right;
+  }
+</style>

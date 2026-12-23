@@ -38,7 +38,10 @@ fn sin_repetidos<'a>(ids: impl Iterator<Item = &'a str>) -> Result<HashSet<&'a s
     Ok(vistos)
 }
 
-fn validar_reparto(suscripcion: &Suscripcion, reparto: &Reparto) -> Result<(), ErrorMotor> {
+pub(crate) fn validar_reparto(
+    suscripcion: &Suscripcion,
+    reparto: &Reparto,
+) -> Result<(), ErrorMotor> {
     let conocidos = sin_repetidos(suscripcion.participantes.iter().map(|p| p.id.as_str()))?;
     let pagador = reparto.pagador.as_str();
     let ids = ids_de(&reparto.division);

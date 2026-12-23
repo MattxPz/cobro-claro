@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Decimal, Fecha, Moneda};
+use crate::{Decimal, ErrorMotor, Fecha, Moneda};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "tipo", rename_all = "snake_case")]
@@ -428,4 +428,158 @@ pub struct Saldo {
     pub le_deben: i64,
     pub debe: i64,
     pub saldo: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct SuscripcionConCargos {
+    pub suscripcion: Suscripcion,
+    pub cargos_incluidos_en_precio: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct Contexto {
+    pub hoy: Fecha,
+    pub moneda: Moneda,
+    pub tasas: Vec<Tasa>,
+    pub cargos: Vec<Cargo>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "estado", rename_all = "snake_case")]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub enum ResultadoCosto {
+    Calculado { costo: CostoReal },
+    NoDisponible { error: ErrorMotor },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CobroConCosto {
+    pub cobro: Cobro,
+    pub resultado: ResultadoCosto,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub subio_desde: Option<PrecioVigente>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct TotalEstimado {
+    pub total: i64,
+    pub cantidad: u32,
+    pub sin_costo: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct DiaDeCobros {
+    pub fecha: Fecha,
+    pub dias_restantes: u32,
+    pub dias_vacios_antes: u32,
+    pub total: TotalEstimado,
+    pub cobros: Vec<CobroConCosto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct MesDeCobros {
+    pub inicio: Fecha,
+    pub fin: Fecha,
+    pub dias_vacios_al_final: u32,
+    pub total: TotalEstimado,
+    pub dias: Vec<DiaDeCobros>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct GastoSuscripcion {
+    pub suscripcion_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub mensual: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct GastoCategoria {
+    pub categoria: String,
+    pub mensual: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub porcentaje: Option<Decimal>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct ResumenGastos {
+    pub inicio: Fecha,
+    pub mes: TotalEstimado,
+    pub mensual: TotalEstimado,
+    pub categorias: Vec<GastoCategoria>,
+    pub suscripciones: Vec<GastoSuscripcion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CobroSinDividir {
+    pub suscripcion_id: String,
+    pub fecha: Fecha,
+    pub error: ErrorMotor,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct DivisionPendiente {
+    pub divididos: Vec<CobroCompartido>,
+    pub sin_dividir: Vec<CobroSinDividir>,
 }

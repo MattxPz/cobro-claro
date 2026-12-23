@@ -21,27 +21,40 @@
 - Las funciones del motor están expuestas en WebAssembly con tipos de TypeScript generados.
 - Identidad visual «La línea»: `PRODUCT.md`, `DESIGN.md`, tokens y tipografía Overpass en
   `apps/web/src/estilos`. La pantalla de referencia es `design/propuestas/1-linea.html`.
+- Pantallas en `apps/web/src/pantallas`: primer uso, próximos cobros, agregar y editar, detalle,
+  compartir, gastos, compartidas y ajustes. El estado vive en `estado.svelte.ts`.
+- `panorama.rs` y `entrada.rs` en el motor: agenda por mes con días vacíos, próximo día de cobro,
+  gastos por categoría en la moneda propia, tasas de cobros recientes, división de lo pendiente y
+  lectura de montos escritos.
+- Datos en IndexedDB detrás de la interfaz `Almacen`, con versión, migraciones y copia en JSON.
+- Sugerencias de servicios con categoría en `datos/servicios.json`, sin logotipos ni precios.
+- Pruebas en navegador real con Playwright en `apps/web/e2e`.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
 - README provisional, licencia MIT y archivos de configuración.
 
 ## Falta
 
-- Guardar las suscripciones y construir la interfaz con `DESIGN.md`. La web aún solo muestra
-  `saludo` y todavía no importa `tokens.css`.
-- Diseñar lo que `DESIGN.md` marca sin definir: formularios, errores, carga, listas vacías,
-  varios cobros el mismo día y meses con muchos cobros.
-- Conectar tasas, perfiles y `costo_real` a la interfaz, y guardar los porcentajes
-  editados.
-- Confirmar en fuente oficial el IVA a servicios digitales de Bolivia y Venezuela. Están en
-  `sin_verificar` y el motor devuelve `porcentaje_ausente` hasta que la persona lo escriba.
-- Guardar cada `CobroCompartido` y diseñar las pantallas de historial y cuentas compartidas.
+- Abrir la app sin internet: los datos están en el dispositivo, pero falta un service worker para
+  que la página cargue sin conexión.
 - Mostrar o enviar los avisos y recordar cuáles ya se vieron.
+- Corregir un precio antiguo del historial: hoy solo se corrige el vigente.
+- Escribir a mano la tasa de un cobro pasado.
+- Deshacer un pago marcado por error y cambiar el nombre de una persona.
+- Confirmar en fuente oficial el IVA a servicios digitales de Bolivia y Venezuela. Mientras tanto,
+  el costo se muestra sin ese impuesto y con un aviso.
+- Probar con personas, con TalkBack y en un teléfono real de gama media.
 - App de Android.
 
 ## Para la próxima sesión
 
-- La propuesta lee `tokens.css`: un cambio en los tokens también la cambia. Sus servicios,
-  precios y tasas son inventados.
+- La interfaz no calcula: si necesita una fecha o un monto nuevo, se agrega al motor.
+- Todo se guarda como un solo documento. Al cambiar su forma, sube `VERSION` en
+  `datos/formato.ts`, agrega la migración y una prueba.
+- La tasa de un cobro se guarda sola si la app se abre ese día o hasta tres días después. Sin dos
+  cobros con tasa no hay desglose del aumento.
+- Los cobros compartidos se generan al abrir la app. Si el cobro es antiguo, usan la tasa actual.
+- La pantalla de referencia `design/propuestas/1-linea.html` lee `tokens.css`.
+- `npm run test` necesita el navegador de Playwright: `npx playwright install chromium`.
 - `Suscripcion` ya no tiene `precio` ni `moneda`: usa `precios`, ordenados por fecha. El
   primero debe regir desde el primer cobro o antes.
 - Para dividir un cobro: calcula `costo_real` con el `monto`, la `moneda` y las `tasas` del
@@ -50,7 +63,6 @@
 - Las funciones que editan devuelven una copia nueva; la web debe guardarla.
 - Quien sale de una cuenta se quita del reparto nuevo, pero sigue en `participantes` para
   conservar su nombre en los cobros anteriores.
-- `saludo` es temporal: elimínalo junto con `App.svelte` actual al hacer la interfaz.
 - Ecuador usa el dólar y Perú no está en DolarApi: Perú solo funciona con tasa manual.
 - DolarApi pide citar el servicio: la interfaz debe mostrar `fuente` junto a la tasa.
 - El 22 de diciembre de 2026 DolarApi fechaba el dólar de Brasil el 1 de diciembre aunque su

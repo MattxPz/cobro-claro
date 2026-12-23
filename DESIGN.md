@@ -53,6 +53,16 @@ typography:
     fontFamily: 'Overpass, sans-serif'
     fontSize: '0.875rem'
     fontWeight: 400
+  pantalla:
+    fontFamily: 'Overpass, sans-serif'
+    fontSize: '1.75rem'
+    fontWeight: 800
+    lineHeight: 1.15
+  seccion:
+    fontFamily: 'Overpass, sans-serif'
+    fontSize: '1.25rem'
+    fontWeight: 800
+    lineHeight: 1.25
 rounded:
   marca: '0.125rem'
   boton: '1.5rem'
@@ -133,18 +143,20 @@ Una sola familia: **Overpass**, inspirada en la señalización vial, con licenci
 archivo y su licencia están en `apps/web/src/estilos/fuentes`. Incluye tildes, eñe, diéresis y
 los signos de apertura.
 
-| Papel            | Token             | Teléfono    | Desde 60rem | Peso |
-| ---------------- | ----------------- | ----------- | ----------- | ---- |
-| Titular          | `--texto-titular` | `2.125rem`  | `2.75rem`   | 800  |
-| Día              | `--texto-dia`     | `1.375rem`  | igual       | 800  |
-| Total del mes    | `--texto-total`   | `1.25rem`   | igual       | 800  |
-| Monto            | `--texto-monto`   | `1.125rem`  | `1.25rem`   | 700  |
-| Marca            | `--texto-marca`   | `1.125rem`  | igual       | 800  |
-| Explicación      | `--texto-explica` | `1.0625rem` | igual       | 400  |
-| Nombre           | `--texto-nombre`  | `1rem`      | `1.1875rem` | 600  |
-| Precio y avisos  | `--texto-apoyo`   | `0.9375rem` | igual       | 400  |
-| Día de la semana | `--texto-menor`   | `0.875rem`  | igual       | 400  |
-| Navegación       | `--texto-nav`     | `0.75rem`   | `1rem`      | 400  |
+| Papel            | Token              | Teléfono    | Desde 60rem | Peso |
+| ---------------- | ------------------ | ----------- | ----------- | ---- |
+| Titular          | `--texto-titular`  | `2.125rem`  | `2.75rem`   | 800  |
+| Pantalla         | `--texto-pantalla` | `1.75rem`   | `2.25rem`   | 800  |
+| Sección          | `--texto-seccion`  | `1.25rem`   | igual       | 800  |
+| Día              | `--texto-dia`      | `1.375rem`  | igual       | 800  |
+| Total del mes    | `--texto-total`    | `1.25rem`   | igual       | 800  |
+| Monto            | `--texto-monto`    | `1.125rem`  | `1.25rem`   | 700  |
+| Marca            | `--texto-marca`    | `1.125rem`  | igual       | 800  |
+| Explicación      | `--texto-explica`  | `1.0625rem` | igual       | 400  |
+| Nombre           | `--texto-nombre`   | `1rem`      | `1.1875rem` | 600  |
+| Precio y avisos  | `--texto-apoyo`    | `0.9375rem` | igual       | 400  |
+| Día de la semana | `--texto-menor`    | `0.875rem`  | igual       | 400  |
+| Navegación       | `--texto-nav`      | `0.75rem`   | `1rem`      | 400  |
 
 Los avisos usan el tamaño de apoyo con peso 600.
 
@@ -201,8 +213,24 @@ Las filas y el panel tienen esquinas rectas. Las estaciones llevan un borde de 0
 **Movimiento.** Solo gira la flecha del desglose, en 180 ms. Con menos movimiento, la duración es
 cero.
 
-**Sin definir todavía:** formularios, errores, carga, listas vacías, botones desactivados, varios
-cobros el mismo día y meses con muchos cobros. Se diseñan cuando exista la pantalla que los use.
+**Pantallas sin panel.** En el teléfono, el panel naranja solo aparece en Cobros. Las demás
+empiezan con su título. En escritorio, el panel con el próximo cobro acompaña siempre.
+
+**Campos.** Etiqueta arriba, 3rem de alto, borde de 1 px en `--color-suave` y radio de 0.125rem.
+Con error, el borde pasa a 2 px en `--color-tinta` y debajo van icono y texto. No hay rojo.
+
+**Diálogos.** Solo para confirmar o para una pregunta que cambia el resultado. Borde de 2 px, sin
+sombra, sobre `--color-velo`.
+
+**Franjas de aviso.** Van arriba del contenido, con icono, texto y una acción. Los mensajes de
+éxito se retiran solos a los seis segundos.
+
+**Varios cobros el mismo día.** Comparten una estación y una fecha; cada uno conserva su fila.
+
+**Barras de gasto.** Todas miden lo mismo y se llenan en `--color-tinta`, con el porcentaje escrito.
+
+**Estados.** Vacío: qué verás aquí y una acción. Cargando: una frase. Error: qué pasó y qué hacer.
+Mientras guarda, el botón se atenúa y lo dice.
 
 ## Tono de los textos
 

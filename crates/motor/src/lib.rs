@@ -12,11 +12,13 @@ mod calculo;
 mod compartido;
 mod costo;
 mod decimal;
+mod entrada;
 mod error;
 mod fecha;
 mod historial;
 mod modelo;
 mod moneda;
+mod panorama;
 
 pub use calculo::{
     MAX_DIAS_ANTICIPACION, avisos_pendientes, cobros_entre, proximo_cobro, pruebas_por_terminar,
@@ -27,6 +29,7 @@ pub use compartido::{
 };
 pub use costo::{MAX_DIAS_TASA_RECIENTE, antiguedad_tasa, costo_real};
 pub use decimal::Decimal;
+pub use entrada::{importe, leer_decimal, leer_monto};
 pub use error::ErrorMotor;
 pub use fecha::Fecha;
 pub use historial::{
@@ -35,23 +38,15 @@ pub use historial::{
 };
 pub use modelo::{
     AntiguedadTasa, Aviso, BaseCargo, Cargo, CargoCalculado, CargoIncluido, Ciclo, ClaseCargo,
-    Cobro, CobroCompartido, CostoReal, DatosMoneda, DesgloseAumento, DesglosesAumento, Division,
-    Estado, Inclusion, MontoFijo, PagoPendiente, Parte, PartePorcentaje, Participante,
-    PrecioVigente, PruebaPorTerminar, Reparto, Saldo, SolicitudCosto, Suscripcion, Tasa,
-    TasasDeCobro, TotalMoneda, VariacionPrecio, VariacionesPrecio,
+    Cobro, CobroCompartido, CobroConCosto, CobroSinDividir, Contexto, CostoReal, DatosMoneda,
+    DesgloseAumento, DesglosesAumento, DiaDeCobros, Division, DivisionPendiente, Estado,
+    GastoCategoria, GastoSuscripcion, Inclusion, MesDeCobros, MontoFijo, PagoPendiente, Parte,
+    PartePorcentaje, Participante, PrecioVigente, PruebaPorTerminar, Reparto, ResultadoCosto,
+    ResumenGastos, Saldo, SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TasasDeCobro,
+    TotalEstimado, TotalMoneda, VariacionPrecio, VariacionesPrecio,
 };
 pub use moneda::Moneda;
-
-pub fn saludo() -> String {
-    String::from("El motor de Cobro Claro está funcionando.")
-}
-
-#[cfg(test)]
-mod pruebas {
-    use super::*;
-
-    #[test]
-    fn saludo_devuelve_el_texto_esperado() {
-        assert_eq!(saludo(), "El motor de Cobro Claro está funcionando.");
-    }
-}
+pub use panorama::{
+    agenda, cambiar_primer_cobro, dividir_pendientes, poner_al_dia, precio_actual,
+    proximo_con_costo, proximo_dia, resumen_de_gastos, validar_suscripciones,
+};

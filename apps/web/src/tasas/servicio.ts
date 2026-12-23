@@ -1,5 +1,5 @@
 import { antiguedad_tasa, type CargoIncluido, type Moneda } from '../wasm/motor_wasm';
-import { crearAlmacen } from './almacen';
+import { crearAlmacen, type Deposito } from './almacen';
 import { crearDolarApi, opcionPredeterminada, tieneFuenteAutomatica } from './dolarapi';
 import { crearFuenteManual } from './manual';
 import type {
@@ -20,12 +20,12 @@ export interface ServicioTasas {
 }
 
 interface Dependencias {
-  deposito: Storage;
+  deposito: Deposito;
   automatica?: FuenteTasas;
   ahora?: () => Date;
 }
 
-function fechaLocal(momento: Date): string {
+export function fechaLocal(momento: Date): string {
   const partes = [momento.getFullYear(), momento.getMonth() + 1, momento.getDate()];
   return partes.map((parte) => String(parte).padStart(2, '0')).join('-');
 }
