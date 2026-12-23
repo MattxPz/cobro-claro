@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "worker-build --release",
-    "test": "worker-build --release && vitest run",
+    "test": "worker-build --release && vitest run --test-timeout=20000",
     "wrangler": "wrangler"
   },
   "devDependencies": {

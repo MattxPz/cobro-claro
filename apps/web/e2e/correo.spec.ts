@@ -2,7 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { agregar, empezar } from './apoyo';
 
 test.describe.configure({ mode: 'default' });
-test.use({ baseURL: 'http://localhost:4174', timezoneId: 'America/Bogota' });
+test.use({ baseURL: 'http://localhost:4174' });
+
+const INICIO = Date.now();
 
 interface Correo {
   to: string[];
@@ -11,7 +13,7 @@ interface Correo {
 }
 
 const enDias = (dias: number) =>
-  new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
+  new Date(INICIO + dias * 86_400_000).toISOString().slice(0, 10);
 
 async function correosPara(direccion: string): Promise<Correo[]> {
   const respuesta = await fetch('http://localhost:4176/correos');

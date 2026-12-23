@@ -62,8 +62,8 @@
 
 ## Falta
 
-- Confirmar que la publicación vuelve a pasar en GitHub. La del 22 de diciembre de 2026 falló por una prueba
-  que recargaba antes de guardar; ya espera. La web en línea es la anterior a los avisos por correo.
+- Confirmar que la publicación vuelve a pasar en GitHub. Falló dos veces por pruebas que dependían de la
+  velocidad y de la zona horaria del equipo; ya no. La web en línea es la anterior a los avisos por correo.
 - Desplegar el servidor de correo: dominio en Resend, base D1, secretos y la variable
   `SERVIDOR_CORREO` en GitHub. Los pasos están en `docs/CORREO.md`.
 - Tras desplegar, revisar en Cloudflare la CPU de la tarea con envíos reales. El plan gratis da 10 ms;
@@ -115,8 +115,10 @@
   calendario completo y mueve las deudas a las fechas nuevas.
 - Una suscripción que no está activa debe tener una pausa abierta: usa `pausar` y `reanudar`, no cambies
   `estado` a mano.
-- GitHub ejecuta las pruebas con 4 núcleos. Antes de recargar o cerrar una página en una prueba, espera a
-  que se vea lo guardado.
+- GitHub ejecuta las pruebas en Linux, con 4 núcleos y en hora UTC. Antes de recargar o cerrar una página en
+  una prueba, espera a que se vea lo guardado.
+- El navegador de las pruebas usa siempre la hora de Bogotá (`playwright.config.ts`). En las del Worker, elige
+  horas que sigan siendo de mañana con y sin horario de verano.
 - `prepago` en `datos/servicios.json` solo muestra una nota; no decide el ciclo.
 - La interfaz no calcula: si necesita una fecha o un monto nuevo, se agrega al motor.
 - Todo se guarda como un solo documento. Al cambiar su forma, sube `VERSION` en

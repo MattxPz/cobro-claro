@@ -6,9 +6,11 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:4173',
     locale: 'es-CO',
+    timezoneId: 'America/Bogota',
     serviceWorkers: 'block',
     viewport: { width: 360, height: 740 },
   },

@@ -92,7 +92,7 @@ test('cada persona recibe el aviso en la mañana de su zona', async () => {
   expect(recibidos()).toEqual(['auckland', 'buenosaires']);
   await servidor.programar(OCHO_EN_BOGOTA);
   expect(recibidos()).toEqual(['auckland', 'buenosaires', 'bogota']);
-  await servidor.programar(`${D}T19:59:00Z`);
+  await servidor.programar(`${D}T18:30:00Z`);
   expect(recibidos()).toHaveLength(4);
 });
 

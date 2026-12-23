@@ -6,6 +6,7 @@ const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 export const DIRECCION = 'https://correo.example';
 export const ORIGEN = 'https://app.example';
 export const HORA = 60 * 60 * 1000;
+const INICIO = Date.now();
 
 const responder = (estado, cuerpo) =>
   new Response(JSON.stringify(cuerpo), {
@@ -211,7 +212,7 @@ export async function hasta(condicion, espera = 8000) {
 }
 
 export const dia = (desplazamiento = 0) =>
-  new Date(Date.now() + desplazamiento * 24 * HORA).toISOString().slice(0, 10);
+  new Date(INICIO + desplazamiento * 24 * HORA).toISOString().slice(0, 10);
 
 export function enlaceDe(correo, ruta) {
   const patron = new RegExp(`https?://[^\\s]+/${ruta}\\?clave=[\\w-]{43}`);
