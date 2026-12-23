@@ -7,6 +7,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     locale: 'es-CO',
+    serviceWorkers: 'block',
     viewport: { width: 360, height: 740 },
   },
   webServer: {

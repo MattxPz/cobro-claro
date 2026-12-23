@@ -1,0 +1,36 @@
+name: Web
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+jobs:
+  revision:
+    name: Revisión
+    permissions:
+      contents: read
+    uses: ./.github/workflows/revision.yml
+    with:
+      publicar: true
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: publicacion
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

@@ -7,9 +7,9 @@ use crate::calculo::{
 use crate::compartido::{dividir_cobro, validar_reparto};
 use crate::costo::{MAX_DIAS_TASA_RECIENTE, costo_real, entero, validar_tasas};
 use crate::{
-    Cobro, CobroConCosto, CobroSinDividir, Contexto, Decimal, DiaDeCobros, DivisionPendiente,
-    ErrorMotor, Estado, Fecha, GastoCategoria, GastoSuscripcion, MesDeCobros, Moneda,
-    PrecioVigente, ResultadoCosto, ResumenGastos, SolicitudCosto, Suscripcion,
+    Cobro, CobroConCosto, CobroDeCalendario, CobroSinDividir, Contexto, Decimal, DiaDeCobros,
+    DivisionPendiente, ErrorMotor, Estado, Fecha, GastoCategoria, GastoSuscripcion, MesDeCobros,
+    Moneda, PrecioVigente, ResultadoCosto, ResumenGastos, SolicitudCosto, Suscripcion,
     SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado,
 };
 
@@ -224,6 +224,40 @@ pub fn proximo_dia(
         return Ok(None);
     };
     Ok(dias_de_cobros(suscripciones, contexto, fecha, fecha, contexto.hoy)?.pop())
+}
+
+pub fn cobros_para_calendario(
+    suscripciones: &[SuscripcionConCargos],
+    contexto: &Contexto,
+    meses: u32,
+) -> Result<Vec<CobroDeCalendario>, ErrorMotor> {
+    validar_todas(suscripciones)?;
+    let inicio = contexto.hoy.inicio_de_mes();
+    let hasta = contexto
+        .hoy
+        .sumar_meses(meses.into())
+        .and_then(|fecha| fecha.sumar_dias(-1))
+        .ok_or(ErrorMotor::FechaFueraDeRango)?;
+    let mut eventos = Vec::new();
+    for con_cargos in vigentes(suscripciones) {
+        let mut por_mes: BTreeMap<(i16, i8), u32> = BTreeMap::new();
+        for cobro in cobros_de(&con_cargos.suscripcion, inicio, hasta)? {
+            let (anio, mes) = cobro.fecha.anio_y_mes();
+            let numero = por_mes.entry((anio, mes)).or_default();
+            *numero += 1;
+            if cobro.fecha >= contexto.hoy {
+                eventos.push(CobroDeCalendario {
+                    identificador: format!("{}-{anio:04}-{mes:02}-{numero}", cobro.suscripcion_id),
+                    resultado: costo_de(&cobro, con_cargos, contexto),
+                    cobro,
+                });
+            }
+        }
+    }
+    eventos.sort_by(|a, b| {
+        (a.cobro.fecha, &a.cobro.suscripcion_id).cmp(&(b.cobro.fecha, &b.cobro.suscripcion_id))
+    });
+    Ok(eventos)
 }
 
 pub fn proximo_con_costo(

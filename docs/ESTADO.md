@@ -31,14 +31,22 @@
 - Datos en IndexedDB detrás de la interfaz `Almacen`, con versión, migraciones y copia en JSON.
 - Sugerencias de servicios con categoría en `datos/servicios.json`, sin logotipos ni precios.
 - Pruebas en navegador real con Playwright en `apps/web/e2e`.
+- Web instalable y útil sin internet: manifiesto, iconos en `apps/web/public/iconos`, service worker
+  en `apps/web/sw.js` y aviso de versión nueva. `apps/web/instalable.ts` los genera al compilar.
+- Política de contenido estricta. Solo permite conectarse a los ocho orígenes de DolarApi de
+  `src/tasas/origenes.ts`.
+- Avisos por calendario en `#/calendario`: archivo `.ics` con los cobros de 12 meses, costo estimado y
+  alarma. El formato está en `icalendar.ts` y las fechas salen de `cobros_para_calendario`.
+- GitHub Actions: `revision.yml` revisa cada pull request y `web.yml` revisa y publica `main`.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
 - README provisional, licencia MIT y archivos de configuración.
 
 ## Falta
 
-- Abrir la app sin internet: los datos están en el dispositivo, pero falta un service worker para
-  que la página cargue sin conexión.
-- Mostrar o enviar los avisos y recordar cuáles ya se vieron.
+- Activar GitHub Pages en el repositorio y confirmar la primera publicación. Los flujos pasan
+  actionlint, pero aún no se han ejecutado en GitHub.
+- Retirar del calendario los cobros de una suscripción cancelada: hay que borrarlos a mano.
+- Notificaciones propias, que llegarán con la app de Android.
 - Corregir un precio antiguo del historial: hoy solo se corrige el vigente.
 - Escribir a mano la tasa de un cobro pasado.
 - Deshacer un pago marcado por error y cambiar el nombre de una persona.
@@ -49,6 +57,13 @@
 
 ## Para la próxima sesión
 
+- El service worker solo se registra en la compilación. `npm run dev` no lo usa ni aplica la política
+  de contenido; para probarlos, usa `npm run build` y `npx vite preview` en `apps/web`.
+- Una fuente de tasas nueva se agrega en `dolarapi.ts` y en `origenes.ts`; una prueba los compara.
+- No uses estilos ni guiones en línea en `index.html`: la política los bloquea.
+- Las acciones de GitHub están fijadas por hash. Los nombres y versiones están en
+  `docs/DECISIONES.md`; al actualizar una, cambia también esa lista.
+- Si cambia `wasm-bindgen`, cambia también su versión en `revision.yml`.
 - El ciclo vigente es el del último elemento de `calendarios`, o `ciclo` si no hay ninguno. En la
   web se lee con `cicloDe`.
 - Cambiar solo el ciclo cuenta desde el último cobro. Cambiar la fecha del primer cobro reinicia el

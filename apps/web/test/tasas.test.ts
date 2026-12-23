@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { crearDolarApi } from '../src/tasas/dolarapi';
+import { ORIGENES_DE_TASAS } from '../src/tasas/origenes';
 import { crearServicioTasas, ESPERA_ENTRE_CONSULTAS } from '../src/tasas/servicio';
 import type { ResultadoTasa } from '../src/tasas/tipos';
 import { initSync, type Moneda } from '../src/wasm/motor_wasm';
@@ -194,4 +195,9 @@ describe('tasa manual', () => {
   test.each(['0', '0.00', '-1', '1,5', '1e3', '', 'abc'])('rechaza "%s"', (texto) => {
     expect(() => servicio(enLinea).fijarManual('PEN', texto)).toThrow(RangeError);
   });
+});
+
+test('la política de contenido permite justo las fuentes que se consultan', () => {
+  const usados = Object.keys(RESPUESTAS).map((url) => new URL(url).origin);
+  expect(new Set(ORIGENES_DE_TASAS)).toEqual(new Set(usados));
 });

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Confirmar from '../componentes/Confirmar.svelte';
   import Importar from '../componentes/Importar.svelte';
+  import { actualizar } from '../actualizacion.svelte';
   import { estado } from '../estado.svelte';
   import { textos } from '../textos';
 
@@ -28,9 +29,9 @@
       class="boton"
       type="button"
       onclick={() =>
-        recargar || motivo === 'version_nueva' ? location.reload() : void estado.cargar()}
+        recargar || motivo === 'version_nueva' ? void actualizar() : void estado.cargar()}
     >
-      {textos.comun.reintentar}
+      {motivo === 'version_nueva' ? textos.avisos.actualizar : textos.comun.reintentar}
     </button>
     {#if danados}
       <Importar />

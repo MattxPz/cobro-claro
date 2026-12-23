@@ -33,6 +33,10 @@ impl Fecha {
         Self(self.0.last_of_month())
     }
 
+    pub(crate) fn anio_y_mes(self) -> (i16, i8) {
+        (self.0.year(), self.0.month())
+    }
+
     pub(crate) fn inicio_de_mes(self) -> Self {
         Self(self.0.first_of_month())
     }

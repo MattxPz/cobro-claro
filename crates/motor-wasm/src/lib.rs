@@ -1,9 +1,9 @@
 use motor::{
-    AjusteDeCobro, AntiguedadTasa, Aviso, Ciclo, Cobro, CobroCompartido, CobroConCosto, Contexto,
-    CostoReal, DatosMoneda, DesglosesAumento, DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha,
-    MesDeCobros, Moneda, OpcionDeAjuste, PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto,
-    ResumenGastos, Saldo, SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda,
-    VariacionesPrecio,
+    AjusteDeCobro, AntiguedadTasa, Aviso, Ciclo, Cobro, CobroCompartido, CobroConCosto,
+    CobroDeCalendario, Contexto, CostoReal, DatosMoneda, DesglosesAumento, DiaDeCobros,
+    DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda, OpcionDeAjuste, PagoPendiente,
+    PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto, Suscripcion,
+    SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -435,5 +435,17 @@ pub fn mover_cobro(
             &leer(&eleccion)?,
         )
         .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn cobros_para_calendario(
+    suscripciones: Vec<Ts<SuscripcionConCargos>>,
+    contexto: Ts<Contexto>,
+    meses: u32,
+) -> Result<Vec<Ts<CobroDeCalendario>>, JsValue> {
+    escribir_lista(
+        motor::cobros_para_calendario(&leer_lista(&suscripciones)?, &leer(&contexto)?, meses)
+            .map_err(lanzar)?,
     )
 }

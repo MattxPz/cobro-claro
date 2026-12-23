@@ -4,9 +4,9 @@ use comun::{fecha, precio, suscripcion};
 use motor::{
     BaseCargo, Cargo, Ciclo, ClaseCargo, Contexto, Division, ErrorMotor, Estado, Moneda,
     Participante, Reparto, ResultadoCosto, SuscripcionConCargos, Tasa, agenda,
-    cambiar_primer_cobro, dividir_pendientes, importe, leer_decimal, leer_monto, poner_al_dia,
-    precio_actual, proximo_dia, registrar_cambio_de_precio, resumen_de_gastos,
-    validar_suscripciones,
+    cambiar_primer_cobro, cambiar_ritmo, cobros_para_calendario, dividir_pendientes, importe,
+    leer_decimal, leer_monto, poner_al_dia, precio_actual, proximo_dia, registrar_cambio_de_precio,
+    resumen_de_gastos, validar_suscripciones,
 };
 use proptest::prelude::*;
 
@@ -184,6 +184,41 @@ fn adelantar_el_primer_cobro_conserva_un_precio_vigente() {
     let antes = cambiar_primer_cobro(&s, fecha("2026-11-10")).unwrap();
     assert_eq!(antes.precios[0].desde, fecha("2026-11-10"));
     assert_eq!(precio_actual(&s, fecha("2026-01-01")).unwrap().monto, 1_200);
+}
+
+#[test]
+fn el_calendario_cubre_12_meses_con_identificadores_estables() {
+    let eventos = |s: &SuscripcionConCargos, hoy| -> Vec<(String, String)> {
+        cobros_para_calendario(std::slice::from_ref(s), &contexto(hoy), 12)
+            .unwrap()
+            .into_iter()
+            .map(|e| (e.identificador, e.cobro.fecha.to_string()))
+            .collect()
+    };
+    let mensual = con_cargos("a", Ciclo::Mensual, "2026-10-31");
+    let lista = eventos(&mensual, "2026-12-08");
+    assert_eq!(lista.len(), 12);
+    assert_eq!(
+        lista[2],
+        ("a-2027-02-1".to_owned(), "2027-02-28".to_owned()),
+    );
+    assert_eq!(lista[11].1, "2027-11-30");
+    let mut corrida = mensual.clone();
+    corrida.suscripcion = cambiar_ritmo(
+        &mensual.suscripcion,
+        Ciclo::CadaNDias { dias: 30 },
+        fecha("2026-12-08"),
+    )
+    .unwrap();
+    let movida = eventos(&corrida, "2026-12-08");
+    assert_eq!(movida[0].0, lista[0].0);
+    assert_ne!(movida[0].1, lista[0].1);
+    let semanal = con_cargos("b", Ciclo::Semanal, "2026-12-01");
+    let antes = eventos(&semanal, "2026-12-01");
+    let despues = eventos(&semanal, "2026-12-10");
+    assert_eq!(despues[0], antes[2]);
+    let unicos: std::collections::HashSet<_> = antes.iter().map(|(id, _)| id).collect();
+    assert_eq!(unicos.len(), antes.len());
 }
 
 #[test]

@@ -285,3 +285,50 @@ Una misma operadora puede vender prepago y pospago. La app muestra una nota y la
 
 `calendarios` es opcional, así que los datos de la versión 1 sirven igual. El número sube para que
 una versión vieja de la app no abra la copia y pierda los ajustes.
+
+## Service worker propio
+
+Guarda todos los archivos de la compilación y borra la versión anterior al activarse. Son pocas
+líneas y evita sumar Workbox. La versión es la huella del contenido.
+
+## La persona decide cuándo actualizar
+
+La versión nueva espera instalada hasta que se toca «Actualizar», para no recargar un formulario a
+medias.
+
+## Rutas relativas
+
+`base: './'` y las rutas con `#` permiten servir la misma compilación en cualquier subruta.
+
+## Política de contenido en una etiqueta `meta`
+
+GitHub Pages no permite configurar cabeceras. Por eso no se puede usar `frame-ancestors`, que los
+navegadores ignoran en una etiqueta. `wasm-unsafe-eval` solo habilita WebAssembly.
+
+## Un evento por cobro en el calendario
+
+Las reglas de repetición fallan con el día 31 y no admiten cambios de precio. Los eventos son de
+todo el día y avisan a las 9.
+
+## Identificador de cada evento
+
+Es la suscripción, el mes y el número de cobro dentro de ese mes. Así, si la fecha se corre unos
+días, el calendario mueve el evento en vez de duplicarlo. La secuencia sube en cada exportación.
+
+## Validación del archivo `.ics`
+
+`ical.js` lo lee en las pruebas junto con las reglas de líneas y propiedades obligatorias. El 22 de
+diciembre de 2026 una exportación de 595 eventos se validó también con ical4j 4.2.5, sin errores.
+
+## `web.yml` reutiliza `revision.yml`
+
+En `main` la revisión se ejecuta una sola vez, y se publica la misma compilación que pasó las
+pruebas. Cada trabajo tiene solo los permisos que usa.
+
+## Acciones fijadas por hash
+
+- `actions/checkout` 7.0.1
+- `actions/setup-node` 7.2.0
+- `actions/upload-pages-artifact` 5.0.1
+- `actions/deploy-pages` 5.0.1
+- `Swatinem/rust-cache` 2.9.3

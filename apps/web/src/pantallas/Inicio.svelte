@@ -2,6 +2,7 @@
   import Linea from '../componentes/Linea.svelte';
   import NotaTasas from '../componentes/NotaTasas.svelte';
   import { estado } from '../estado.svelte';
+  import { enlaces } from '../ruta.svelte';
   import { textos } from '../textos';
   import { agenda } from '../wasm/motor_wasm';
 
@@ -25,6 +26,7 @@
         {textos.inicio.verMes(estado.formatos.mes(siguiente.fin))}
       </button>
     {/if}
+    <p><a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a></p>
     <NotaTasas />
   </div>
 {/if}

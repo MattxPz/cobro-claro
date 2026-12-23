@@ -609,3 +609,15 @@ pub struct AjusteDeCobro {
     pub esperado: Fecha,
     pub opciones: Vec<OpcionDeAjuste>,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CobroDeCalendario {
+    pub identificador: String,
+    pub cobro: Cobro,
+    pub resultado: ResultadoCosto,
+}

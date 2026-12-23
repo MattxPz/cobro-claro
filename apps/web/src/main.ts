@@ -1,4 +1,5 @@
 import { mount } from 'svelte';
+import { registrar } from './actualizacion.svelte';
 import App from './App.svelte';
 import './estilos/tokens.css';
 import './estilos/base.css';
@@ -11,3 +12,5 @@ if (!destino) {
 }
 
 mount(App, { target: destino, props: { motor: init() } });
+
+void registrar();

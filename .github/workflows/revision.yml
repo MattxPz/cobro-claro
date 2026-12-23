@@ -1,0 +1,67 @@
+name: Revisión
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      publicar:
+        description: Guarda la compilación para GitHub Pages
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: revision-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  revisar:
+    name: Formato, clippy, tipos, pruebas y compilación
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Rust
+        run: rustup toolchain install
+
+      - name: Recuperar la caché de Rust
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Instalar wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+      - name: Instalar Node y recuperar la caché de npm
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar el navegador de las pruebas
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Revisar formato, clippy y tipos
+        run: npm run check
+
+      - name: Ejecutar las pruebas
+        run: npm run test
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Guardar la compilación
+        if: ${{ inputs.publicar }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: apps/web/dist

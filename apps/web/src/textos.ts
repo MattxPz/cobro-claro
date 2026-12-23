@@ -5,6 +5,7 @@ const cobros = (cantidad: number) => plural(cantidad, 'cobro', 'cobros');
 
 export const textos = {
   titulo: 'Cobro Claro',
+  descripcion: 'Sabe qué te cobran, cuándo y cuánto es de verdad en tu moneda.',
   comisionTarjeta: 'Comisión de la tarjeta',
   pedirPago: (nombre: string, importe: string, servicio: string, fecha: string) =>
     `Hola, ${nombre}. Queda pendiente ${importe} de tu parte de ${servicio} (cobro del ${fecha}). ¿Me lo puedes enviar cuando tengas un momento? ¡Gracias!`,
@@ -39,6 +40,9 @@ export const textos = {
     sinVerificar: (nombres: string, pais: string) =>
       `Los costos no incluyen ${nombres}: no hemos verificado el porcentaje de ${pais}. Si lo conoces, escríbelo en Ajustes.`,
     titulo: 'Avisos',
+    versionNueva: 'Hay una versión nueva. Al actualizar, la página se recarga.',
+    actualizar: 'Actualizar',
+    despues: 'Después',
     irAjustes: 'Ir a Ajustes',
     paisSupuesto: (pais: string, moneda: string) => `Usamos ${pais} y ${moneda}.`,
     cambiarPais: 'Cambiar',
@@ -61,7 +65,7 @@ export const textos = {
     danadosDetalle:
       'No los hemos tocado. Si tienes una copia de seguridad, impórtala para reemplazarlos.',
     versionNueva:
-      'Los guardó una versión más nueva de Cobro Claro. Recarga la página para actualizar.',
+      'Los guardó una versión más nueva de Cobro Claro. Actualiza la app para abrirlos.',
     guardar:
       'No se guardó el cambio. Revisa que haya espacio en el teléfono y vuelve a intentarlo.',
     general: 'No pudimos hacer esa operación. Revisa los datos y vuelve a intentarlo.',
@@ -290,6 +294,39 @@ export const textos = {
     desdeAyuda: 'Los cobros anteriores a esta fecha no cambian.',
     dejar: 'Para dejar de compartir, quita a las demás personas y guarda.',
   },
+  calendario: {
+    titulo: 'Avisos en tu calendario',
+    explica:
+      'Descarga tus cobros de los próximos 12 meses y ábrelos con el calendario del teléfono. Él te avisará.',
+    vacio: 'No tienes suscripciones activas para exportar.',
+    cuando: 'Cuándo avisar',
+    hora: 'A las 9 de la mañana.',
+    anticipaciones: {
+      '0': 'El mismo día',
+      '1': 'Un día antes',
+      '2': '2 días antes',
+      '3': '3 días antes',
+      '7': 'Una semana antes',
+    },
+    cuales: 'Qué suscripciones',
+    elegirTodas: 'Elegir todas',
+    quitarTodas: 'Quitar todas',
+    exportar: 'Descargar calendario',
+    archivo: 'cobro-claro-calendario',
+    descargado: (cantidad: number) =>
+      `Calendario descargado, con ${cobros(cantidad)}. Ábrelo para agregarlos.`,
+    ninguna: 'Elige al menos una suscripción.',
+    sinCobros: 'Las suscripciones elegidas no tienen cobros en los próximos 12 meses.',
+    advertencia:
+      'Si algo cambia, exporta otra vez; y revisa el aviso después de importar, porque algunos calendarios ignoran la alarma del archivo.',
+    evento: (nombre: string, importe: string) => `${nombre}: ${importe}`,
+    terminaPrueba: 'Termina la prueba gratis. Si no quieres seguir, cancela antes.',
+    costoEstimado: (importe: string) => `Costo real estimado: ${importe}.`,
+    sinCosto: 'Sin costo real: falta la tasa de cambio.',
+    precio: (importe: string, ciclo: string) => `Precio: ${importe} ${ciclo}.`,
+    sinImpuesto: (nombres: string) => `No incluye ${nombres}, sin verificar.`,
+    abrir: 'Llevar los avisos a mi calendario',
+  },
   gastos: {
     titulo: (mes: string) => `Gastos de ${mes}`,
     vacio: 'Agrega una suscripción para ver cuánto gastas al mes.',
@@ -368,6 +405,8 @@ export const textos = {
       'Los costos son estimaciones. Tu banco puede usar otra tasa u otros cargos.',
     tema: 'Tema',
     temas: { sistema: 'Como el sistema', claro: 'Claro', oscuro: 'Oscuro' },
+    avisos: 'Avisos',
+    avisosAyuda: 'Lleva tus cobros al calendario del teléfono para que te avise.',
     datos: 'Tus datos',
     datosAyuda:
       'Se guardan solo en este dispositivo. Exporta una copia de vez en cuando.',
@@ -391,7 +430,7 @@ export const textos = {
       no_es_copia:
         'Ese archivo no es una copia de Cobro Claro. No cambiamos nada. Elige otro.',
       version_nueva:
-        'La copia viene de una versión más nueva. No cambiamos nada. Recarga la página y reintenta.',
+        'La copia viene de una versión más nueva. No cambiamos nada. Actualiza la app y reintenta.',
       datos_invalidos:
         'La copia tiene datos dañados. No cambiamos nada. Prueba con una copia anterior.',
     },

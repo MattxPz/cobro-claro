@@ -6,6 +6,7 @@
   import TasaMoneda from '../componentes/TasaMoneda.svelte';
   import { escribirCopia } from '../datos/formato';
   import type { Preferencias, Tema } from '../datos/tipos';
+  import { descargar } from '../descarga';
   import { estado } from '../estado.svelte';
   import { COMISION_TARJETA } from '../paises';
   import { enlaces, ir } from '../ruta.svelte';
@@ -29,13 +30,11 @@
   }
 
   function exportar() {
-    const texto = escribirCopia(estado.datos, new Date());
-    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `${t.archivo}-${estado.hoy}.json`;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    descargar(
+      escribirCopia(estado.datos, new Date()),
+      `${t.archivo}-${estado.hoy}.json`,
+      'application/json',
+    );
     estado.anunciar(t.exportada);
   }
 </script>
@@ -100,6 +99,12 @@
         </label>
       {/each}
     </fieldset>
+  </section>
+
+  <section>
+    <h2>{t.avisos}</h2>
+    <p class="explica">{t.avisosAyuda}</p>
+    <a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a>
   </section>
 
   <section>

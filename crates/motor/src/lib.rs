@@ -42,16 +42,16 @@ pub use historial::{
 };
 pub use modelo::{
     AjusteDeCobro, AntiguedadTasa, Aviso, BaseCargo, Calendario, Cargo, CargoCalculado,
-    CargoIncluido, Ciclo, ClaseCargo, Cobro, CobroCompartido, CobroConCosto, CobroSinDividir,
-    Contexto, CostoReal, DatosMoneda, DesgloseAumento, DesglosesAumento, DiaDeCobros, Division,
-    DivisionPendiente, Estado, GastoCategoria, GastoSuscripcion, Inclusion, MesDeCobros, MontoFijo,
-    OpcionDeAjuste, PagoPendiente, Parte, PartePorcentaje, Participante, PrecioVigente,
-    PruebaPorTerminar, Reparto, ResultadoCosto, ResumenGastos, Saldo, SolicitudCosto, Suscripcion,
-    SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado, TotalMoneda, VariacionPrecio,
-    VariacionesPrecio,
+    CargoIncluido, Ciclo, ClaseCargo, Cobro, CobroCompartido, CobroConCosto, CobroDeCalendario,
+    CobroSinDividir, Contexto, CostoReal, DatosMoneda, DesgloseAumento, DesglosesAumento,
+    DiaDeCobros, Division, DivisionPendiente, Estado, GastoCategoria, GastoSuscripcion, Inclusion,
+    MesDeCobros, MontoFijo, OpcionDeAjuste, PagoPendiente, Parte, PartePorcentaje, Participante,
+    PrecioVigente, PruebaPorTerminar, Reparto, ResultadoCosto, ResumenGastos, Saldo,
+    SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado,
+    TotalMoneda, VariacionPrecio, VariacionesPrecio,
 };
 pub use moneda::Moneda;
 pub use panorama::{
-    agenda, cambiar_primer_cobro, dividir_pendientes, poner_al_dia, precio_actual,
-    proximo_con_costo, proximo_dia, resumen_de_gastos, validar_suscripciones,
+    agenda, cambiar_primer_cobro, cobros_para_calendario, dividir_pendientes, poner_al_dia,
+    precio_actual, proximo_con_costo, proximo_dia, resumen_de_gastos, validar_suscripciones,
 };

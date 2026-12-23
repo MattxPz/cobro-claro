@@ -5,6 +5,7 @@
   import { estado } from './estado.svelte';
   import Agregar from './pantallas/Formulario.svelte';
   import Ajustes from './pantallas/Ajustes.svelte';
+  import Calendario from './pantallas/Calendario.svelte';
   import Compartidas from './pantallas/Compartidas.svelte';
   import Compartir from './pantallas/Compartir.svelte';
   import Detalle from './pantallas/Detalle.svelte';
@@ -99,6 +100,8 @@
             <Gastos />
           {:else if ruta.pantalla === 'compartidas'}
             <Compartidas />
+          {:else if ruta.pantalla === 'calendario'}
+            <Calendario />
           {:else if ruta.pantalla === 'ajustes'}
             <Ajustes />
           {:else if ruta.pantalla === 'perdida'}

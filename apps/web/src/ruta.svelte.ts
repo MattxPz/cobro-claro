@@ -1,5 +1,14 @@
 export type Ruta =
-  | { pantalla: 'inicio' | 'gastos' | 'compartidas' | 'ajustes' | 'agregar' | 'perdida' }
+  | {
+      pantalla:
+        | 'inicio'
+        | 'gastos'
+        | 'compartidas'
+        | 'ajustes'
+        | 'agregar'
+        | 'calendario'
+        | 'perdida';
+    }
   | { pantalla: 'detalle' | 'editar' | 'compartir'; id: string };
 
 export const enlaces = {
@@ -8,6 +17,7 @@ export const enlaces = {
   compartidas: '#/compartidas',
   ajustes: '#/ajustes',
   agregar: '#/agregar',
+  calendario: '#/calendario',
   detalle: (id: string) => `#/suscripcion/${encodeURIComponent(id)}`,
   editar: (id: string) => `#/suscripcion/${encodeURIComponent(id)}/editar`,
   compartir: (id: string) => `#/suscripcion/${encodeURIComponent(id)}/compartir`,
@@ -36,7 +46,8 @@ export function interpretarRuta(hash: string): Ruta {
     (seccion === 'gastos' ||
       seccion === 'compartidas' ||
       seccion === 'ajustes' ||
-      seccion === 'agregar')
+      seccion === 'agregar' ||
+      seccion === 'calendario')
   ) {
     return { pantalla: seccion };
   }

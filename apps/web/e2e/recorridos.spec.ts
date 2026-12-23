@@ -266,3 +266,28 @@ test('ajusta un cobro que llegó otro día y mueve su deuda', async ({ page }) =
   await expect(page.getByText('Cine en Casa, cobro del 7 de diciembre')).toBeVisible();
   await expect(page.getByText('cobro del 5 de diciembre')).toHaveCount(0);
 });
+
+test('exporta al calendario solo las suscripciones elegidas', async ({ page }) => {
+  await preparar(page);
+  await empezar(page);
+  await importar(page, copia(3));
+  await page.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(page.getByText('Copia restaurada.')).toBeVisible();
+  await page.goto('/#/calendario');
+  await page.getByRole('button', { name: 'Quitar todas' }).click();
+  await page.getByRole('button', { name: 'Descargar calendario' }).click();
+  await expect(page.getByText('Elige al menos una suscripción.')).toBeVisible();
+  await page.getByLabel('Servicio 1').check();
+  await page.getByLabel('Cuándo avisar').selectOption('7');
+  const espera = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar calendario' }).click();
+  const descarga = await espera;
+  expect(descarga.suggestedFilename()).toBe('cobro-claro-calendario-2026-12-08.ics');
+  const texto = await readFile(await descarga.path(), 'utf8');
+  expect(texto.match(/BEGIN:VEVENT/g)).toHaveLength(12);
+  expect(texto).toContain('DTSTART;VALUE=DATE:20270101');
+  expect(texto).toContain('UID:s0-2027-01-1@cobro-claro');
+  expect(texto).toContain('SUMMARY:Servicio 1: $ 42.792');
+  expect(texto).toContain('TRIGGER:-P6DT15H');
+  await expect(page.getByText('Calendario descargado, con 12 cobros.')).toBeVisible();
+});

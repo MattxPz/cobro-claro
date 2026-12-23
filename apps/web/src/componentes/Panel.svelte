@@ -82,7 +82,7 @@
       enlace: enlaces.ajustes,
       icono: 'ajustes',
       texto: textos.nav.ajustes,
-      propias: ['ajustes'],
+      propias: ['ajustes', 'calendario'],
     },
   ];
 </script>

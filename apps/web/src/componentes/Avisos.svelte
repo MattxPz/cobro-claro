@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { actualizacion, actualizar } from '../actualizacion.svelte';
   import { estado } from '../estado.svelte';
   import { enumerar } from '../formatos';
   import { enlaces, type Ruta } from '../ruta.svelte';
@@ -14,6 +15,21 @@
   {#if estado.fallo}
     <div class="franja" role="alert">
       <p><Icono nombre="alerta" />{estado.fallo}</p>
+    </div>
+  {/if}
+  {#if actualizacion.disponible}
+    <div class="franja" role="status">
+      <p><Icono nombre="sube" />{textos.avisos.versionNueva}</p>
+      <button class="accion" type="button" onclick={() => void actualizar()}>
+        {textos.avisos.actualizar}
+      </button>
+      <button
+        class="accion"
+        type="button"
+        onclick={() => (actualizacion.disponible = false)}
+      >
+        {textos.avisos.despues}
+      </button>
     </div>
   {/if}
   {#if !estado.conectado}
