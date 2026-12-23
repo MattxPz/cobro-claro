@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import type { Plugin } from 'vite';
+import { leerServidor } from './src/correo/direccion.ts';
 import { ORIGENES_DE_TASAS } from './src/tasas/origenes.ts';
 import { textos } from './src/textos.ts';
 
@@ -10,24 +11,26 @@ const COLOR_FONDO = '#f7f9f9';
 
 const paraAndroid = process.env['TAURI_ENV_PLATFORM'] === 'android';
 
-const conexiones = [
+const conexiones = (servidorDeCorreo: string | null) => [
   "'self'",
   ...(paraAndroid ? ['ipc:', 'http://ipc.localhost'] : []),
   ...ORIGENES_DE_TASAS,
+  ...(servidorDeCorreo ? [servidorDeCorreo] : []),
 ];
 
-const politica = [
-  "default-src 'none'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self'",
-  "img-src 'self'",
-  "font-src 'self'",
-  "manifest-src 'self'",
-  "worker-src 'self'",
-  `connect-src ${conexiones.join(' ')}`,
-  "base-uri 'none'",
-  "form-action 'none'",
-].join('; ');
+const politica = (servidorDeCorreo: string | null) =>
+  [
+    "default-src 'none'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    `connect-src ${conexiones(servidorDeCorreo).join(' ')}`,
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
 
 const manifiesto = {
   name: textos.titulo,
@@ -66,17 +69,24 @@ function listar(carpeta: string): string[] {
 export function instalable(): Plugin {
   let salida = '';
   let plantilla = '';
+  let servidorDeCorreo: string | null = null;
   return {
     name: 'instalable',
     apply: 'build',
     configResolved(configuracion) {
       salida = join(configuracion.root, configuracion.build.outDir);
       plantilla = join(configuracion.root, 'sw.js');
+      servidorDeCorreo = leerServidor(
+        configuracion.env['VITE_SERVIDOR_CORREO'] as string | undefined,
+      );
     },
     transformIndexHtml: () => [
       {
         tag: 'meta',
-        attrs: { 'http-equiv': 'Content-Security-Policy', content: politica },
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: politica(servidorDeCorreo),
+        },
         injectTo: 'head-prepend',
       },
       ...(paraAndroid

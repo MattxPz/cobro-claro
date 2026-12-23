@@ -1,0 +1,41 @@
+name = "cobro-claro-correo"
+main = "build/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[build]
+command = "worker-build --release"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+DIRECCION_PUBLICA = ""
+REMITENTE = ""
+ORIGENES = "https://mattxpz.github.io,http://tauri.localhost"
+LIMITE_DIARIO = "100"
+LIMITE_MENSUAL = "3000"
+
+[[d1_databases]]
+binding = "BASE"
+database_name = "cobro-claro-correo"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "RAFAGA"
+namespace_id = "7301"
+
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false

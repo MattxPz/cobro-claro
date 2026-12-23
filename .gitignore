@@ -9,6 +9,8 @@ apps/android/gen/
 
 .env
 .env.*
+.dev.vars*
+.wrangler/
 *.pem
 *.key
 *.p12

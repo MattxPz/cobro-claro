@@ -1,3 +1,4 @@
+import { ErrorCorreo } from './correo/cliente';
 import { ErrorCopia } from './datos/formato';
 import { textos } from './textos';
 import type { ErrorMotor } from './wasm/motor_wasm';
@@ -15,6 +16,9 @@ export function mensajeDe(error: unknown): string {
   }
   if (error instanceof ErrorCopia) {
     return textos.ajustes.copia[error.motivo];
+  }
+  if (error instanceof ErrorCorreo) {
+    return textos.correo.errores[error.motivo];
   }
   if (!esErrorMotor(error)) {
     return general;

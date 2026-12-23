@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ANTICIPACIONES_DE_AVISO } from '../avisos';
   import Campo from '../componentes/Campo.svelte';
+  import CualesAvisan from '../componentes/CualesAvisan.svelte';
   import Icono from '../componentes/Icono.svelte';
   import type { PreferenciasAvisos } from '../datos/tipos';
   import { mensajeDe } from '../errores';
@@ -14,12 +15,6 @@
   const avisos = $derived(estado.preferencias.avisos);
   const bloqueados = $derived(
     avisos.activos && programacion.revisado && programacion.permiso !== 'concedido',
-  );
-  const suscripciones = $derived(
-    estado.datos.registros
-      .map(({ suscripcion }) => suscripcion)
-      .filter(({ estado: situacion }) => situacion === 'activa')
-      .toSorted((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
   );
   let error = $state('');
   let rechazado = $state(false);
@@ -135,30 +130,7 @@
         />
         <span>{t.mostrarMonto}<span class="sub ayuda">{t.mostrarMontoAyuda}</span></span>
       </label>
-      {#if suscripciones.length > 0}
-        <fieldset>
-          <legend>{t.cuales}</legend>
-          <ul class="filas">
-            {#each suscripciones as { id, nombre } (id)}
-              <li>
-                <label class="marca-campo">
-                  <input
-                    type="checkbox"
-                    checked={!avisos.excluidas.includes(id)}
-                    onchange={({ currentTarget }) =>
-                      cambiar({
-                        excluidas: currentTarget.checked
-                          ? avisos.excluidas.filter((otra) => otra !== id)
-                          : [...avisos.excluidas, id],
-                      })}
-                  />
-                  {nombre}
-                </label>
-              </li>
-            {/each}
-          </ul>
-        </fieldset>
-      {/if}
+      <CualesAvisan cambiar={(excluidas) => cambiar({ excluidas })} />
     </div>
     <div class="acciones">
       <button class="accion" type="button" onclick={probar}>{t.probar}</button>
@@ -177,9 +149,6 @@
   }
   .ayuda {
     display: block;
-  }
-  .filas .marca-campo {
-    padding: 0.35rem 0;
   }
   .acciones {
     margin: 1rem 0;

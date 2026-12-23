@@ -359,6 +359,50 @@ export const textos = {
     subio: 'El precio subió desde el cobro anterior.',
     subioConMonto: (antes: string, ahora: string) => `Subió de ${antes} a ${ahora}.`,
   },
+  correo: {
+    explica:
+      'La mañana anterior a cada cobro te escribimos un solo correo con los nombres de los servicios.',
+    campo: 'Tu correo',
+    invalido: 'Escribe un correo completo, por ejemplo ana@ejemplo.com.',
+    guarda: 'El servidor guarda solo esto:',
+    guardaCorreo: 'Tu correo.',
+    guardaZona: (zona: string) => `Tu zona horaria: ${zona}.`,
+    guardaAvisos: (cantidad: number) =>
+      cantidad === 0
+        ? 'La fecha y el nombre de tus avisos de los próximos 60 días. Hoy no hay ninguno.'
+        : `La fecha y el nombre de ${plural(cantidad, 'aviso', 'avisos')} de los próximos 60 días.`,
+    verAvisos: 'Ver qué avisos se envían',
+    noGuarda: 'No enviamos precios, personas ni historial.',
+    privacidad: 'Leer la política de privacidad',
+    enviar: 'Enviarme la confirmación',
+    enviando: 'Enviando…',
+    pendiente: (correo: string) => `Falta confirmar ${correo}.`,
+    pendienteDetalle:
+      'Abre el mensaje que te enviamos y confirma. Revisa también el correo no deseado. Si no confirmas en 24 horas, borramos todo.',
+    activo: (correo: string) => `Los avisos llegan a ${correo}.`,
+    advertencia:
+      'Abre la app al menos cada dos meses para enviar los siguientes. Si pasan 90 días sin abrirla, borramos tus datos del servidor.',
+    sinSincronizar:
+      'No pudimos actualizar tus avisos en el servidor. Lo intentaremos cuando vuelvas a abrir la app con internet.',
+    vencido:
+      'La solicitud venció sin confirmar y ya borramos los datos. Puedes pedir otra.',
+    perdido:
+      'Este dispositivo ya no envía avisos por correo: te diste de baja o los activaste en otro.',
+    apagado: 'Avisos por correo desactivados. Borramos tus datos del servidor.',
+    porBorrar:
+      'Falta borrar tus datos del servidor. Lo haremos cuando haya internet; también puedes usar el enlace de baja de cualquier correo.',
+    errores: {
+      invalido:
+        'El servidor no aceptó los datos. Revisa el correo y vuelve a intentarlo.',
+      demasiadas: 'Hubo demasiados intentos desde tu red. Prueba mañana.',
+      sin_cupo:
+        'Hoy no podemos aceptar más correos: el servicio está cerca de su límite. Prueba mañana o usa el calendario.',
+      sin_acceso: 'Este registro ya no existe. Vuelve a escribir tu correo.',
+      sin_conexion:
+        'No pudimos conectar con el servidor. Revisa tu internet y reintenta.',
+      temporal: 'El servidor de correo no responde. Espera unos minutos y reintenta.',
+    },
+  },
   calendario: {
     titulo: 'Avisos en tu calendario',
     explica:
@@ -471,11 +515,15 @@ export const textos = {
     tema: 'Tema',
     temas: { sistema: 'Como el sistema', claro: 'Claro', oscuro: 'Oscuro' },
     avisos: 'Avisos',
-    avisosTelefonoAyuda: 'Elige cuándo y de qué suscripciones te avisa el teléfono.',
+    avisosElegir: 'Elige cómo te avisamos. Puedes desactivar todo.',
+    avisosNotificacion: 'Notificación del teléfono',
+    avisosCorreo: 'Correo',
     avisosAyuda: 'Lleva tus cobros al calendario del teléfono para que te avise.',
     datos: 'Tus datos',
     datosAyuda:
       'Se guardan solo en este dispositivo. Exporta una copia de vez en cuando.',
+    datosAyudaCorreo:
+      'Se guardan en este dispositivo. El servidor de correo solo tiene tu correo, tu zona horaria y tus avisos. Exporta una copia de vez en cuando.',
     exportar: 'Exportar copia',
     exportada: 'Copia descargada.',
     importar: 'Importar copia',
@@ -488,6 +536,8 @@ export const textos = {
     confirmarBorrar: '¿Borrar todos los datos?',
     confirmarBorrarDetalle:
       'Se borran suscripciones, deudas y ajustes de este dispositivo. No se puede deshacer.',
+    confirmarBorrarConCorreo:
+      'Se borran suscripciones, deudas y ajustes de este dispositivo, y te damos de baja de los avisos por correo. No se puede deshacer.',
     borrarTodo: 'Borrar todo',
     archivo: 'cobro-claro',
     copia: {

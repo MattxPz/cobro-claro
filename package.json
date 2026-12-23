@@ -5,17 +5,18 @@
   "type": "module",
   "workspaces": [
     "apps/web",
-    "apps/android"
+    "apps/android",
+    "crates/correo"
   ],
   "engines": {
-    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.19.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "wasm": "cargo build -p motor-wasm --target wasm32-unknown-unknown --release && wasm-bindgen target/wasm32-unknown-unknown/release/motor_wasm.wasm --out-dir apps/web/src/wasm --target web",
     "dev": "npm run wasm && npm run dev -w apps/web",
     "build": "npm run wasm && npm run build -w apps/web",
-    "test": "cargo test --workspace && npm run wasm && npm run test -w apps/web && npm run e2e -w apps/web",
-    "check": "cargo fmt --all --check && prettier --check . && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p motor-wasm --target wasm32-unknown-unknown -- -D warnings && npm run wasm && npm run check -w apps/web"
+    "test": "cargo test --workspace && npm run wasm && npm run test -w apps/web && npm run test -w crates/correo && npm run e2e -w apps/web",
+    "check": "cargo fmt --all --check && prettier --check . && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p motor-wasm -p correo --target wasm32-unknown-unknown -- -D warnings && npm run wasm && npm run check -w apps/web"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

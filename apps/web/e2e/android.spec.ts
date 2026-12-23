@@ -234,3 +234,43 @@ test('con el texto al doble de tamaño nada se sale de la pantalla', async ({ pa
     expect(sobra, ruta).toBeLessThanOrEqual(0);
   }
 });
+
+test('en Ajustes se activa y desactiva la notificación', async ({ page }) => {
+  await conSuscripcion(page);
+  await page.goto('/#/ajustes');
+  const opcion = page.getByLabel('Notificación del teléfono');
+  await expect(opcion).not.toBeChecked();
+  await expect(page.getByLabel('Correo')).toHaveCount(0);
+  await opcion.check();
+  await expect.poll(async () => (await leer(page, 'avisos')).length).toBe(2);
+  await opcion.uncheck();
+  await expect.poll(async () => (await leer(page, 'avisos')).length).toBe(0);
+});
+
+test('si se rechaza el permiso en Ajustes, la notificación queda desactivada', async ({
+  page,
+}) => {
+  await conSuscripcion(page, false);
+  await page.goto('/#/ajustes');
+  await page.getByLabel('Notificación del teléfono').click();
+  await expect(page.getByRole('alert')).toContainText('abre los ajustes del teléfono');
+  await expect(page.getByLabel('Notificación del teléfono')).not.toBeChecked();
+});
+
+test.describe('con servidor de correo', () => {
+  test.use({ baseURL: 'http://localhost:4174' });
+
+  test('la notificación y el correo se eligen por separado', async ({ page }) => {
+    await conSuscripcion(page);
+    await page.goto('/#/ajustes');
+    const notificacion = page.getByLabel('Notificación del teléfono');
+    const correo = page.getByRole('checkbox', { name: 'Correo', exact: true });
+    await notificacion.check();
+    await correo.check();
+    await expect(page.getByLabel('Tu correo')).toBeVisible();
+    await expect(notificacion).toBeChecked();
+    await correo.uncheck();
+    await expect(page.getByLabel('Tu correo')).toHaveCount(0);
+    await expect(notificacion).toBeChecked();
+  });
+});

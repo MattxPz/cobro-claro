@@ -92,6 +92,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/firma.p12
           ANDROID_KEY_ALIAS: cobro-claro
+          VITE_SERVIDOR_CORREO: ${{ vars.SERVIDOR_CORREO }}
         run: |
           trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"

@@ -10,9 +10,12 @@ una app de Android. Ambas comparten un motor de cálculo en Rust.
 
 - `crates/motor`: librería de Rust pura, sin acceso a red, disco ni reloj.
 - `crates/motor-wasm`: capa fina que expone el motor a JavaScript con wasm-bindgen.
+- `crates/correo`: Worker de Cloudflare para los avisos por correo opcionales. Sus textos están en
+  `src/textos.rs`.
 - `apps/web`: Svelte 5, TypeScript estricto y Vite.
 - `apps/web/src/textos.ts`: textos visibles de la interfaz.
 - `apps/web/src/wasm`: generado por `npm run wasm`; no se edita ni se versiona.
+- `docs/PRIVACIDAD.md`: qué datos se guardan, en lenguaje simple.
 - `docs/ESTADO.md`: qué está hecho, qué falta y qué debe saber la próxima sesión.
 - `docs/DECISIONES.md`: cada decisión técnica con su motivo, en dos o tres líneas.
 
@@ -24,8 +27,9 @@ una app de Android. Ambas comparten un motor de cálculo en Rust.
 - `npm run check`: formato, clippy sin advertencias y tipos de TypeScript.
 - `npm run wasm`: recompila el motor; úsalo si cambias Rust con `dev` en marcha.
 
-Requisitos: rustup, Node 22.12 o posterior y `wasm-bindgen-cli` 0.2.130
-(`cargo install wasm-bindgen-cli --version 0.2.130 --locked`).
+Requisitos: rustup, Node 22.19 o posterior, `wasm-bindgen-cli` 0.2.130
+(`cargo install wasm-bindgen-cli --version 0.2.130 --locked`) y `worker-build` 0.9.0
+(`cargo install worker-build --version 0.9.0 --locked`).
 
 ## Reglas
 

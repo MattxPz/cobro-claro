@@ -44,6 +44,11 @@
   los avisos de 60 días con `avisos_programados`; `avisos.ts` redacta y `android.ts` programa.
 - `android.yml` genera a mano el APK firmado para arm64. `ajustar.mjs` adapta el proyecto nativo y
   `comprobar.mjs` revisa identificador, permisos, arquitectura y firma.
+- Avisos por correo opcionales: Worker en `crates/correo` con D1 y tarea cada 15 minutos. Confirmación
+  y baja con botón, baja en un clic, límites por correo y por origen, y cierre de registros al 80 % del
+  cupo. **Probado en local con un proveedor falso; todavía no se ha desplegado.**
+- En Ajustes se elige notificación, correo, ambas o ninguna. La web lo maneja en `src/correo`.
+- `docs/PRIVACIDAD.md` explica qué guarda el servidor y por cuánto tiempo.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
 - README provisional, licencia MIT y archivos de configuración.
 
@@ -51,6 +56,12 @@
 
 - Activar GitHub Pages en el repositorio y confirmar la primera publicación. Los flujos pasan
   actionlint, pero aún no se han ejecutado en GitHub.
+- Desplegar el servidor de correo: dominio en Resend, base D1, secretos y la variable
+  `SERVIDOR_CORREO` en GitHub. Los pasos están en el README.
+- Tras desplegar, revisar en Cloudflare la CPU de la tarea con envíos reales. El plan gratis da 10 ms;
+  si se acerca, baja `POR_LOTE` en `tarea.rs`.
+- Ver los correos en Gmail, Outlook y un teléfono, en claro y en oscuro.
+- Avisar al servidor cuando un correo rebota o se marca como no deseado: hoy se sigue intentando.
 - Retirar del calendario los cobros de una suscripción cancelada: hay que borrarlos a mano.
 - Crear la clave de firma, guardarla en los secretos y compilar el primer APK.
 - Probar en un teléfono: avisos con la app cerrada, tras reiniciar y sin internet; botón de volver,
@@ -64,6 +75,13 @@
 
 ## Para la próxima sesión
 
+- El correo siempre sale un día antes del cobro. Cada aviso guarda una sola fecha, la del envío, y el
+  texto dice «mañana».
+- No cambies `SECRETO` en el servidor: los enlaces de baja ya enviados dejarían de servir.
+- La clave del correo vive en `localStorage`, fuera del documento de datos, para que la copia de
+  seguridad no la lleve.
+- El servidor rechaza campos que no conoce. Si agregas uno, cambia `validacion.rs` y PRIVACIDAD.md.
+- Las pruebas del Worker usan `build/`: ejecuta `npm run test -w crates/correo`, que lo compila antes.
 - El identificador `io.github.mattxpz.cobroclaro`, `useHttpsScheme` y la clave de firma no se
   cambian: Android trataría la app como otra o perdería los datos.
 - No renombres `android.yml`: el número de versión sale de su contador de ejecuciones.

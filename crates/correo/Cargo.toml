@@ -1,0 +1,23 @@
+[package]
+name = "correo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+base64.workspace = true
+futures-util.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+jiff = { workspace = true, features = ["std", "tzdb-bundle-always"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+worker.workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O"]

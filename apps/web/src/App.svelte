@@ -2,6 +2,8 @@
   import { tick } from 'svelte';
   import Avisos from './componentes/Avisos.svelte';
   import Panel from './componentes/Panel.svelte';
+  import { listaParaCorreo } from './correo/envio';
+  import { correo } from './correo/registro.svelte';
   import { estado } from './estado.svelte';
   import Agregar from './pantallas/Formulario.svelte';
   import Ajustes from './pantallas/Ajustes.svelte';
@@ -26,6 +28,7 @@
   const ruta = $derived(navegacion.actual);
   const registro = $derived('id' in ruta ? estado.registro(ruta.id) : undefined);
   const clave = $derived('id' in ruta ? `${ruta.pantalla}/${ruta.id}` : ruta.pantalla);
+  const faseCorreo = $derived(correo.datos.fase);
   let anterior: string | undefined;
 
   $effect(() => {
@@ -52,6 +55,21 @@
     }
     const notificaciones = programacion.pulso >= 0 ? deseadas() : null;
     const espera = setTimeout(() => void programar(notificaciones), 400);
+    return () => clearTimeout(espera);
+  });
+
+  $effect(() => {
+    if (
+      !['pendiente', 'activo', 'borrando'].includes(faseCorreo) ||
+      !motorListo ||
+      estado.fase !== 'listo' ||
+      estado.consultando ||
+      correo.pulso < 0
+    ) {
+      return;
+    }
+    const lista = listaParaCorreo();
+    const espera = setTimeout(() => void correo.sincronizar(lista), 1500);
     return () => clearTimeout(espera);
   });
 

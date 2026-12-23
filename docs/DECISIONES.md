@@ -381,3 +381,63 @@ teléfono mientras se publica uno. `comprobar.mjs` detiene la compilación si ap
 
 No hay código Kotlin propio. El script agrega la firma, los iconos, el color de arranque y las reglas
 que impiden que la optimización rompa el plugin de avisos.
+
+## Rust cabe en el plan gratis de Workers
+
+El 22 de diciembre de 2026 el Worker pesaba 1,1 MB (419 KB comprimido) y el límite es 64 MiB. Redactar
+50 correos toma menos de 2 ms de los 10 ms de CPU. El resto es el costo de cada viaje a D1 y a Resend,
+por eso las consultas van agrupadas.
+
+## El correo sale siempre un día antes
+
+Solo se guarda una fecha por aviso. Con anticipaciones distintas habría que guardar también la del
+cobro para poder escribirla.
+
+## Un correo por persona y día, con envíos anotados antes
+
+`envios` tiene una fila única por persona y día, creada antes de enviar y con los servicios ya fijos.
+Cada lote usa su identificador como `Idempotency-Key`, así que repetirlo no duplica. Resend recuerda la
+clave 24 horas y los reintentos terminan a mediodía.
+
+## Ante la duda, no repetir
+
+Si un lote dudoso cambió entre intentos, Resend responde `invalid_idempotent_request` y se da por
+enviado. Es mejor perder un aviso que mandarlo dos veces.
+
+## Los enlaces se derivan de un identificador aleatorio
+
+El enlace de baja va en cada correo, pero la base solo guarda su huella. Se recalcula con HMAC a partir
+del identificador y de `SECRETO`, que no está en la base. Así el contenido no cambia en un reintento.
+
+## Una sola lista por correo
+
+Confirmar en otro dispositivo reemplaza la lista anterior. Una solicitud sin confirmar no toca el
+registro que ya existe, y su enlace de baja solo borra esa solicitud.
+
+## El mensaje de confirmación no lleva nombres de servicios
+
+Los escribe quien llena el formulario, y podría usarlos para mandar textos a otra persona.
+
+## Mismo resultado para todo correo
+
+Siempre se responde `202` con una clave, también si el buzón llegó a sus tres mensajes diarios. Las
+variantes con `+` y los puntos de Gmail cuentan como el mismo buzón.
+
+## Los registros nuevos se cierran al 80 %
+
+Se cuentan los correos del día, los del mes, los avisos pendientes de hoy y el día más cargado de los
+próximos 60. Lo que queda es para quienes ya confirmaron.
+
+## Las zonas horarias se calculan en el servidor
+
+Es la excepción a la regla de fechas en el motor, que no tiene reloj. Se usa `jiff` con su base de
+zonas incluida.
+
+## Sin registro de cada visita
+
+`invocation_logs` está desactivado porque guarda la dirección completa, con la clave de los enlaces.
+
+## Miniflare para probar el Worker
+
+Ejecuta el mismo runtime de Cloudflare con D1 en local. El proveedor falso imita las claves de
+idempotencia, los límites y los errores documentados de Resend.

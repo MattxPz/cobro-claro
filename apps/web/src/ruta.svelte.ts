@@ -20,6 +20,7 @@ export const enlaces = {
   agregar: '#/agregar',
   calendario: '#/calendario',
   avisos: '#/avisos',
+  privacidad: 'https://github.com/MattxPz/cobro-claro/blob/main/docs/PRIVACIDAD.md',
   detalle: (id: string) => `#/suscripcion/${encodeURIComponent(id)}`,
   editar: (id: string) => `#/suscripcion/${encodeURIComponent(id)}/editar`,
   compartir: (id: string) => `#/suscripcion/${encodeURIComponent(id)}/compartir`,
