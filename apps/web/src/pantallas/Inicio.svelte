@@ -40,10 +40,10 @@
 
 <style>
   .ruta {
-    padding: 0 var(--margen-pagina) 1rem;
+    padding: 0 var(--margen-pagina) var(--espacio-4);
     max-width: 56rem;
   }
   .accion {
-    margin-top: 1rem;
+    margin-top: var(--espacio-4);
   }
 </style>

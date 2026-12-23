@@ -13,6 +13,6 @@
 
 <style>
   p {
-    margin-top: 0.75rem;
+    margin-top: var(--espacio-3);
   }
 </style>

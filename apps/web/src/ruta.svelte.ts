@@ -65,6 +65,7 @@ window.addEventListener('hashchange', () => {
 });
 
 export function ir(enlace: string): void {
+  navegacion.actual = interpretarRuta(enlace);
   location.hash = enlace;
 }
 

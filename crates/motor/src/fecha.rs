@@ -41,6 +41,14 @@ impl Fecha {
         Self(self.0.first_of_month())
     }
 
+    pub(crate) fn dia(self) -> i8 {
+        self.0.day()
+    }
+
+    pub(crate) fn con_dia(self, dia: i8) -> Option<Self> {
+        Date::new(self.0.year(), self.0.month(), dia).ok().map(Self)
+    }
+
     pub(crate) fn sumar_dias(self, dias: i64) -> Option<Self> {
         let lapso = Span::new().try_days(dias).ok()?;
         self.0.checked_add(lapso).ok().map(Self)

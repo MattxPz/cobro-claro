@@ -1,0 +1,102 @@
+name: Versión
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions: {}
+
+concurrency:
+  group: version-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  comprobar:
+    name: Comprobar la etiqueta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Comparar la etiqueta con el proyecto y sus notas
+        run: |
+          node version.mjs comprobar "$GITHUB_REF_NAME"
+          node version.mjs notas > /dev/null
+
+      - name: Exigir que el cambio esté en main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no está en main"
+            exit 1
+          fi
+
+  apk:
+    name: Pruebas y APK
+    needs: comprobar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/android.yml
+    with:
+      definitiva: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+  borrador:
+    name: Borrador de la versión
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Descargar el APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cobro-claro-apk
+          path: ${{ runner.temp }}/apk
+
+      - name: Crear el borrador con el APK y su suma SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node version.mjs notas > "$RUNNER_TEMP/notas.md"
+          cd "$RUNNER_TEMP/apk"
+          archivo="cobro-claro-${GITHUB_REF_NAME#v}.apk"
+          mv cobro-claro.apk "$archivo"
+          sha256sum "$archivo" > "$archivo.sha256"
+          {
+            echo
+            echo "### Comprobar la descarga"
+            echo
+            echo "SHA-256 de \`$archivo\`:"
+            echo
+            echo "\`$(cut -d ' ' -f 1 "$archivo.sha256")\`"
+          } >> "$RUNNER_TEMP/notas.md"
+          borrador="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null || echo ninguno)"
+          case "$borrador" in
+            ninguno)
+              gh release create "$GITHUB_REF_NAME" "$archivo" "$archivo.sha256" \
+                --draft --verify-tag --title "Cobro Claro ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notas.md"
+              ;;
+            true)
+              gh release upload "$GITHUB_REF_NAME" "$archivo" "$archivo.sha256" --clobber
+              gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notas.md"
+              ;;
+            *)
+              echo "::error::La versión $GITHUB_REF_NAME ya está publicada y no se modifica"
+              exit 1
+              ;;
+          esac

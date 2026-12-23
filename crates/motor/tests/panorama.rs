@@ -4,7 +4,7 @@ use comun::{fecha, precio, suscripcion};
 use motor::{
     BaseCargo, Cargo, Ciclo, ClaseCargo, Contexto, Division, ErrorMotor, Estado,
     MAX_AVISOS_PROGRAMADOS, Moneda, Participante, Reparto, ResultadoCosto, SuscripcionConCargos,
-    Tasa, agenda, avisos_programados, cambiar_primer_cobro, cambiar_ritmo, cobros_para_calendario,
+    Tasa, agenda, avisos_programados, cambiar_ritmo, cobros_para_calendario, corregir_primer_cobro,
     dividir_pendientes, importe, leer_decimal, leer_monto, poner_al_dia, precio_actual,
     proximo_dia, registrar_cambio_de_precio, resumen_de_gastos, validar_suscripciones,
 };
@@ -181,7 +181,9 @@ fn se_dividen_los_cobros_que_faltan() {
 #[test]
 fn adelantar_el_primer_cobro_conserva_un_precio_vigente() {
     let s = suscripcion("a", Ciclo::Mensual, "2026-12-10");
-    let antes = cambiar_primer_cobro(&s, fecha("2026-11-10")).unwrap();
+    let antes = corregir_primer_cobro(&s, fecha("2026-11-10"), s.ciclo, &[])
+        .unwrap()
+        .suscripcion;
     assert_eq!(antes.precios[0].desde, fecha("2026-11-10"));
     assert_eq!(precio_actual(&s, fecha("2026-01-01")).unwrap().monto, 1_200);
 }

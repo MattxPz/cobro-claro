@@ -91,6 +91,10 @@ function cifraEditable(decimal: string, conComa: boolean): string {
   return visible === '' ? enteros : `${enteros}${conComa ? ',' : '.'}${visible}`;
 }
 
+export function conMayuscula(texto: string): string {
+  return texto.replace(/^./u, (letra) => letra.toUpperCase());
+}
+
 export function textoCiclo(ciclo: Ciclo): string {
   switch (ciclo.tipo) {
     case 'cada_n_dias':

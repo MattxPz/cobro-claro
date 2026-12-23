@@ -53,6 +53,27 @@ pub fn leer_decimal(texto: &str, separador: char) -> Result<Decimal, ErrorMotor>
     .map_err(|_| invalido())
 }
 
+pub fn leer_porcentaje(texto: &str) -> Result<Decimal, ErrorMotor> {
+    let invalido = || ErrorMotor::DecimalInvalido {
+        texto: texto.to_owned(),
+    };
+    let limpio: String = texto.chars().filter(|c| !c.is_whitespace()).collect();
+    let (enteros, fraccion) = limpio.split_once([',', '.']).unwrap_or((&limpio, ""));
+    if enteros.is_empty() || !solo_digitos(enteros) || !solo_digitos(fraccion) {
+        return Err(invalido());
+    }
+    let enteros = match enteros.trim_start_matches('0') {
+        "" => "0",
+        otros => otros,
+    };
+    if fraccion.is_empty() {
+        enteros.parse()
+    } else {
+        format!("{enteros}.{fraccion}").parse()
+    }
+    .map_err(|_| invalido())
+}
+
 pub fn leer_monto(texto: &str, moneda: Moneda, separador: char) -> Result<i64, ErrorMotor> {
     let unidades =
         leer_decimal(texto, separador)?.fraccion() * entero(10_i64.pow(moneda.decimales().into()));

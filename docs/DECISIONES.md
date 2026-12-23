@@ -35,11 +35,6 @@ que `core.autocrlf` en Windows no haga fallar la revisión.
 Un complemento pequeño de Vite lo inserta en `index.html`, así los textos de la interfaz
 siguen en un solo archivo.
 
-## El texto de prueba vive en el motor
-
-Es la excepción temporal a la regla de textos, solo para probar WebAssembly. El motor ya
-devuelve datos; `saludo` se elimina cuando se cambie la interfaz.
-
 ## `jiff` para las fechas
 
 Solo usa fechas civiles, sin zonas horarias ni reloj. `Fecha` lo envuelve y viaja como
@@ -331,6 +326,9 @@ pruebas. Cada trabajo tiene solo los permisos que usa.
 - `actions/setup-node` 7.2.0
 - `actions/upload-pages-artifact` 5.0.1
 - `actions/deploy-pages` 5.0.1
+- `actions/setup-java` 6.3.0
+- `actions/upload-artifact` 7.0.2
+- `actions/download-artifact` 8.0.2
 - `Swatinem/rust-cache` 2.9.3
 
 ## Plugin oficial de notificaciones, y no el de la comunidad
@@ -441,3 +439,61 @@ zonas incluida.
 
 Ejecuta el mismo runtime de Cloudflare con D1 en local. El proveedor falso imita las claves de
 idempotencia, los límites y los errores documentados de Resend.
+
+## Las pausas se guardan con fecha
+
+`pausas` dice desde cuándo y hasta cuándo no se cobra. Esos días no hay cobros, deudas ni avisos, y lo
+cobrado antes sigue contando en el mes. La pausa empieza al día siguiente, salvo si se cancela el día
+en que termina la prueba gratis.
+
+## Al reactivar se pregunta cuándo vuelven a cobrar
+
+Con «El mismo día de siempre» sigue el calendario anterior: solo se saltaron cobros. Con «Otro día»
+empieza un calendario desde esa fecha. Si la fecha escrita coincide con el día habitual, cuenta como lo
+primero.
+
+## Versión 4 de los datos
+
+Las suscripciones ya pausadas no tenían fecha. Se toma el día siguiente a su última deuda conocida, el
+inicio del reparto si no hay deudas o, sin reparto, el inicio del mes actual.
+
+## Corregir el primer cobro mueve lo ya registrado
+
+Cada deuda y cada tasa guardada pasa al cobro del mismo mes o, si no hay, al más cercano dentro de
+medio ciclo. Si ninguno corresponde, conserva su fecha: es mejor que borrar un pago.
+
+## La comisión solo se suma al pagar en otra moneda
+
+Es lo que el banco cobra por la conversión. El motor la descarta cuando el precio ya está en la moneda
+propia.
+
+## Un guardado a la vez entre pestañas
+
+Cada cambio espera un cerrojo del navegador (`navigator.locks`) y se aplica sobre lo último guardado,
+no sobre la copia en memoria. Sin cerrojos se mantiene el orden dentro de la pestaña.
+
+## Se pide almacenamiento persistente al guardar
+
+Sin ese permiso, el navegador puede borrar los datos si falta espacio o si la web pasa tiempo sin
+abrirse. Firefox lo pregunta; los demás deciden solos.
+
+## La versión vive en `package.json`
+
+`npm version` cambia el número y `version.mjs` lo copia a los `Cargo.toml` y sus candados. Tauri lo lee del
+mismo archivo. Los demás `package.json` no llevan versión porque no se publican.
+
+## El número interno de Android sale de la versión
+
+Es `(mayor × 10.000 + menor × 100 + parche) × 1.000 + intento`. La versión publicada usa el intento 999 y las
+compilaciones a mano, el contador de GitHub. Así una versión siempre se instala encima de sus pruebas y de
+las anteriores.
+
+## `version.yml` reutiliza `android.yml`
+
+Subir una etiqueta ejecuta las mismas pruebas y la misma compilación que se hace a mano. Se detiene si el
+número no coincide, si falta su sección en `CHANGELOG.md` o si el cambio no está en `main`. Solo crea un
+borrador: publicar es decisión de una persona.
+
+## Las pruebas de costo no dependen de los impuestos vigentes
+
+Fijan sus propios porcentajes. Así, corregir un impuesto es cambiar un dato, sin tocar pruebas.

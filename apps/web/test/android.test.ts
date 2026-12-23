@@ -22,7 +22,15 @@ test('el plugin de avisos queda en la versión revisada', () => {
   );
 });
 
-test('las versiones de la web y de Android coinciden', () => {
-  const web = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
-  expect(configuracion.version).toBe(web.version);
+test('la versión sale de un solo lugar', () => {
+  const { version } = JSON.parse(readFileSync('../../package.json', 'utf8')) as {
+    version: string;
+  };
+  expect(configuracion.version).toBe('../../package.json');
+  for (const manifiesto of [
+    leer('Cargo.toml'),
+    readFileSync('../../Cargo.toml', 'utf8'),
+  ]) {
+    expect(/^version = "([^"]+)"/m.exec(manifiesto)?.[1]).toBe(version);
+  }
 });

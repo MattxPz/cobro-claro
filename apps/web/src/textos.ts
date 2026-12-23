@@ -85,6 +85,7 @@ export const textos = {
       cobroFuturo: 'Esa fecha aún no llega. Elige hoy o un día anterior.',
       cobroNoReciente:
         'Solo puedes ajustar el último cobro. Elige una fecha más reciente.',
+      reanudacion: 'Elige una fecha posterior al último cobro que ya pagaste.',
       cobroSinCambio: 'Ese ya era el día previsto. No hay nada que ajustar.',
       cien: 'Los porcentajes deben sumar 100.',
       superan: 'Los montos fijos superan el cobro. Baja alguno.',
@@ -115,7 +116,7 @@ export const textos = {
     sinProximos: 'No tienes cobros próximos',
     sinProximosDetalle:
       'Tus suscripciones están pausadas o canceladas. Puedes verlas en Gastos.',
-    titular: (cuando: string, importe: string) => `${cuando} te cobran ${importe}`,
+    titular: (cuando: string, importe: string) => `${cuando} te\u00a0cobran ${importe}`,
     titularCantidad: (cuando: string, cantidad: number) =>
       `${cuando} tienes ${cobros(cantidad)}`,
     hoy: 'Hoy',
@@ -213,6 +214,13 @@ export const textos = {
     enlace: 'Enlace para cancelar',
     enlaceAyuda: 'La página donde se cancela el servicio.',
     estado: 'Estado',
+    vuelta: '¿Cuándo te cobran de nuevo?',
+    vueltaIgual: 'El mismo día de siempre',
+    vueltaOtra: 'Otro día',
+    vueltaFecha: 'Fecha del cobro con el que vuelve',
+    vueltaAyuda: 'Los cobros siguientes se cuentan desde ese día.',
+    vueltaPausa: 'Los cobros de la pausa no se cuentan ni crean deudas.',
+    faltaVuelta: 'Elige la fecha en que te cobran de nuevo.',
     faltaNombre: 'Escribe el nombre del servicio.',
     faltaPrecio: 'Escribe el precio con números, por ejemplo 8,99.',
     faltaFecha: 'Elige la fecha del primer cobro.',
@@ -444,8 +452,7 @@ export const textos = {
     mensualAyuda:
       'Lo que pagas repartido por mes, contando los planes anuales y semanales.',
     categorias: 'Por categoría',
-    todas: 'Todas tus suscripciones',
-    alMes: 'al mes',
+    todas: 'Todas tus suscripciones, al mes',
     porcentaje: (valor: string) => `${valor} %`,
     casiNada: 'menos de 0,1 %',
     sinEquivalente: 'Aún no cobra',
@@ -469,6 +476,7 @@ export const textos = {
     cobro: (servicio: string, fecha: string) => `${servicio}, cobro del ${fecha}`,
     pagado: 'Marcar pagado',
     parcial: 'Pago parcial',
+    parcialCorto: 'Parcial',
     copiar: 'Copiar mensaje',
     copiado: 'Mensaje copiado. Pégalo en la app que uses.',
     noCopiado: 'El navegador no dejó copiar. Selecciona el texto y cópialo a mano.',

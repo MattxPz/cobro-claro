@@ -155,7 +155,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "correo"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "futures-util",
@@ -590,7 +590,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "motor"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "jiff",
  "num-rational",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "motor-wasm"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "motor",
  "serde",

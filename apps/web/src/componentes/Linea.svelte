@@ -45,7 +45,11 @@
     {@render hueco(dia.dias_vacios_antes)}
     <li class={{ prueba: dia.cobros.some(({ cobro }) => cobro.fin_de_prueba) }}>
       <p class="fecha">
-        <b>{formatos.dia(dia.fecha)}</b><span>{formatos.diaSemanaCorto(dia.fecha)}</span>
+        {#if !primero || dia.dias_restantes > 0}
+          <b>{formatos.dia(dia.fecha)}</b><span>
+            {formatos.diaSemanaCorto(dia.fecha)}
+          </span>
+        {/if}
       </p>
       <span class="estacion"></span>
       <div class="cobros">
@@ -119,12 +123,12 @@
   h2:not(.oculto) {
     font-size: var(--texto-seccion);
     font-weight: var(--peso-fuerte);
-    padding: 2rem 0 0.75rem;
+    padding: var(--espacio-6) 0 var(--espacio-3);
   }
   .linea > li {
     display: grid;
     grid-template-columns: 2.25rem 1.5rem minmax(0, 1fr);
-    column-gap: 0.5rem;
+    column-gap: var(--espacio-2);
     position: relative;
   }
   .linea > li::before {
@@ -137,7 +141,7 @@
     background: var(--color-linea);
   }
   .hoy {
-    padding: 1.5rem 0 0.5rem;
+    padding: var(--espacio-5) 0 var(--espacio-2);
   }
   .hoy p {
     font-weight: var(--peso-medio);
@@ -145,7 +149,7 @@
   .fecha {
     text-align: right;
     line-height: 1;
-    padding-top: 0.8rem;
+    padding-top: var(--espacio-3);
   }
   .hoy .fecha {
     padding-top: 0;
@@ -163,7 +167,7 @@
     position: relative;
     width: var(--estacion-tamano);
     height: var(--estacion-tamano);
-    margin-top: 0.7rem;
+    margin-top: var(--espacio-3);
     border-radius: 50%;
     background: var(--color-fondo);
     border: var(--estacion-borde) solid var(--color-tinta);
@@ -177,7 +181,7 @@
     border-radius: 0;
     border: 0;
     background: var(--color-tinta);
-    margin-top: 0.35rem;
+    margin-top: var(--espacio-1);
   }
   .final .estacion {
     border-radius: var(--radio-marca);
@@ -207,8 +211,8 @@
     border-bottom: var(--raya-ancho) solid var(--color-raya);
   }
   summary {
-    gap: 0 0.5rem;
-    padding: 0.75rem 0;
+    gap: 0 var(--espacio-2);
+    padding: var(--espacio-3) 0;
     min-height: var(--alto-fila);
     display: flex;
     flex-wrap: wrap;
@@ -226,21 +230,21 @@
     white-space: nowrap;
     display: flex;
     align-items: center;
-    gap: 0.15rem;
+    gap: var(--espacio-1);
     color: var(--color-suave);
     font-size: var(--texto-menor);
     margin-left: auto;
   }
   .nota {
-    margin-top: 0.25rem;
+    margin-top: var(--espacio-1);
     flex: 1 1 100%;
   }
   .dentro {
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--espacio-2);
   }
   .termina {
-    padding: 0.75rem 0 0;
-    gap: 0 0.5rem;
+    padding: var(--espacio-3) 0 0;
+    gap: 0 var(--espacio-2);
     display: flex;
     flex-wrap: wrap;
   }
@@ -253,15 +257,15 @@
   }
   @media (min-width: 60rem) {
     .linea > li {
-      column-gap: 1.25rem;
+      column-gap: var(--espacio-5);
       grid-template-columns: 3rem 1.5rem minmax(0, 1fr);
     }
     .linea > li::before {
-      left: 4.625rem;
+      left: 4.875rem;
     }
     summary {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 14rem minmax(9rem, auto);
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(9rem, auto);
     }
     summary > :global(:nth-child(2)) {
       grid-column: 3;

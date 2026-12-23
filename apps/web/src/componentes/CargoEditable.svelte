@@ -4,7 +4,7 @@
   import type { CargoDePais } from '../paises';
   import { COMISION_TARJETA } from '../paises';
   import { textos } from '../textos';
-  import { leer_decimal } from '../wasm/motor_wasm';
+  import { leer_porcentaje } from '../wasm/motor_wasm';
   import Campo from './Campo.svelte';
 
   const {
@@ -32,7 +32,7 @@
     const texto = evento.currentTarget.value;
     let porcentaje = '';
     try {
-      porcentaje = leer_decimal(texto, estado.formatos.separador);
+      porcentaje = leer_porcentaje(texto);
     } catch {
       error = t.porcentajeInvalido;
       return;

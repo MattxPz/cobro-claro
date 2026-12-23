@@ -8,7 +8,7 @@
   import { esEnlaceSeguro } from '../datos/formato';
   import type { Registro } from '../datos/tipos';
   import { estado } from '../estado.svelte';
-  import { cicloDe, textoCategoria, textoCiclo } from '../formatos';
+  import { cicloDe, conMayuscula, textoCategoria, textoCiclo } from '../formatos';
   import { idsDe, nombreDe, repartoActual } from '../reparto';
   import { enlaces, ir } from '../ruta.svelte';
   import { textos } from '../textos';
@@ -113,7 +113,9 @@
     {#if proximo}
       <div class="dato">
         <span>
-          {formatos.diaSemana(proximo.cobro.fecha)}, {formatos.fecha(proximo.cobro.fecha)}
+          {conMayuscula(formatos.diaSemana(proximo.cobro.fecha))}, {formatos.fecha(
+            proximo.cobro.fecha,
+          )}
         </span>
         <Costo resultado={proximo.resultado} />
       </div>
@@ -223,8 +225,9 @@
     detalle={t.confirmarDetalle}
     confirmar={textos.comun.eliminar}
     accion={async () => {
+      const { id } = suscripcion;
       ir(enlaces.inicio);
-      await estado.eliminar(suscripcion.id);
+      await estado.eliminar(id).catch((causa: unknown) => estado.fallar(causa));
     }}
     cerrar={() => (eliminando = false)}
   />
@@ -232,16 +235,16 @@
 
 <style>
   h1 + .sub {
-    margin-top: 0.35rem;
+    margin-top: var(--espacio-1);
   }
   h3 {
-    margin-top: 1rem;
+    margin-top: var(--espacio-4);
   }
   .nota {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--espacio-2);
   }
   .cambios {
-    margin-top: 0.75rem;
+    margin-top: var(--espacio-3);
   }
   .total {
     font-weight: var(--peso-monto);

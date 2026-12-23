@@ -1,0 +1,27 @@
+name: Proponer una idea
+description: Una mejora o algo que echas en falta
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué te cuesta hacer hoy
+      description: Describe la situación antes que la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cómo te gustaría que funcionara
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Qué haces mientras tanto
+  - type: checkboxes
+    id: ayuda
+    attributes:
+      label: Participar
+      options:
+        - label: Me gustaría ayudar a hacerla

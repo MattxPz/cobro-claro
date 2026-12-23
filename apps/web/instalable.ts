@@ -8,6 +8,7 @@ import { textos } from './src/textos.ts';
 
 const COLOR_PANEL = '#f2822e';
 const COLOR_FONDO = '#f7f9f9';
+const LICENCIA_DE_LA_FUENTE = 'src/estilos/fuentes/OFL-overpass.txt';
 
 const paraAndroid = process.env['TAURI_ENV_PLATFORM'] === 'android';
 
@@ -67,6 +68,7 @@ function listar(carpeta: string): string[] {
 }
 
 export function instalable(): Plugin {
+  let raiz = '';
   let salida = '';
   let plantilla = '';
   let servidorDeCorreo: string | null = null;
@@ -74,6 +76,7 @@ export function instalable(): Plugin {
     name: 'instalable',
     apply: 'build',
     configResolved(configuracion) {
+      raiz = configuracion.root;
       salida = join(configuracion.root, configuracion.build.outDir);
       plantilla = join(configuracion.root, 'sw.js');
       servidorDeCorreo = leerServidor(
@@ -100,6 +103,11 @@ export function instalable(): Plugin {
           ]),
     ],
     generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'licencias/OFL-overpass.txt',
+        source: readFileSync(join(raiz, LICENCIA_DE_LA_FUENTE)),
+      });
       if (paraAndroid) {
         return;
       }

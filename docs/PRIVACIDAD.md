@@ -9,6 +9,9 @@ navegador. Para calcular costos, la app consulta tasas de cambio en
 [DolarApi](https://dolarapi.com). No le envía tus datos, aunque, como cualquier sitio, puede ver tu
 dirección de internet.
 
+La web se publica en GitHub Pages. Como cualquier alojamiento, GitHub recibe tu dirección de internet
+cuando la abres; no recibe tus suscripciones. La app de Android no pasa por ahí.
+
 ## Los avisos por correo son opcionales
 
 Están desactivados hasta que escribes tu correo y lo confirmas. Es la única función que usa un
@@ -48,6 +51,8 @@ correo.
 
 ## Quién participa
 
+- [GitHub](https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement) aloja
+  la web.
 - [Cloudflare](https://www.cloudflare.com/privacypolicy/) aloja el servidor y la base de datos.
 - [Resend](https://resend.com/legal/privacy-policy) entrega los correos. Recibe tu dirección y el
   contenido de cada mensaje, con los nombres de los servicios.

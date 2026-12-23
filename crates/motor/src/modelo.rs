@@ -106,6 +106,33 @@ pub struct Calendario {
     pub ciclo: Ciclo,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct Pausa {
+    pub desde: Fecha,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub hasta: Option<Fecha>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct CambioDeFecha {
+    pub antes: Fecha,
+    pub despues: Fecha,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct CorreccionDeFecha {
+    pub suscripcion: Suscripcion,
+    pub fechas: Vec<CambioDeFecha>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(
     feature = "typescript",
@@ -122,6 +149,9 @@ pub struct Suscripcion {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "typescript", tsify(optional))]
     pub calendarios: Vec<Calendario>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub pausas: Vec<Pausa>,
     pub empezo_como_prueba: bool,
     pub estado: Estado,
     #[serde(default, skip_serializing_if = "Option::is_none")]

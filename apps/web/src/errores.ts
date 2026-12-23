@@ -39,6 +39,8 @@ export function mensajeDe(error: unknown): string {
       return motor.cobroFuturo;
     case 'cobro_no_reciente':
       return motor.cobroNoReciente;
+    case 'reanudacion_invalida':
+      return motor.reanudacion;
     case 'cobro_sin_cambio':
       return motor.cobroSinCambio;
     case 'tasa_ausente':

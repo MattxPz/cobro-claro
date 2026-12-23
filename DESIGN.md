@@ -171,10 +171,15 @@ se alinean a la derecha y nunca se parten en dos líneas.
 - **Columnas de la línea:** fecha (2.25rem), estación (1.5rem) y contenido.
 - **Escala de espacio:** 0.25, 0.5, 0.75, 1, 1.5, 2 y 3rem, de `--espacio-1` a `--espacio-7`.
 
+**Regla del espacio.** Márgenes, separaciones y rellenos usan `--espacio-1` a `--espacio-7`; no se escriben
+valores a mano. Bajo el título de una sección, el contenido empieza a `--espacio-2`: la primera fila de una
+lista no suma relleno arriba.
+
 **Regla del tiempo.** Cada día sin cobros ocupa 1rem de línea y termina con un corte. Los huecos
 no se recortan ni se igualan.
 
-Todo lo que se toca mide al menos 44 px (`--alto-tactil`).
+Todo lo que se toca mide al menos 44 px (`--alto-tactil`). Un enlace dentro de una frase lleva la clase
+`en-linea`, que agranda la zona sin separar las líneas.
 
 ## Elevation & Depth
 
@@ -225,7 +230,8 @@ sombra, sobre `--color-velo`.
 **Franjas de aviso.** Van arriba del contenido, con icono, texto y una acción. Los mensajes de
 éxito se retiran solos a los seis segundos.
 
-**Varios cobros el mismo día.** Comparten una estación y una fecha; cada uno conserva su fila.
+**Varios cobros el mismo día.** Comparten una estación y una fecha; cada uno conserva su fila. Si hay cobros
+hoy, el número del día sale una sola vez, junto a la barra.
 
 **Barras de gasto.** Todas miden lo mismo y se llenan en `--color-tinta`, con el porcentaje escrito.
 
@@ -240,6 +246,7 @@ Mientras guarda, el botón se atenúa y lo dice.
 - Sin alarma, sin culpa y sin signos de exclamación en los avisos de cobro.
 - Los botones dicen qué hacen: «Ver cómo cancelar», no «Aceptar».
 - Si falta un dato, se dice. Nunca se escribe cero en su lugar.
+- En el titular, «te cobran» no se separa: si no cabe, el monto baja a su propia línea.
 - El importe lleva el signo y un espacio que no se parte: «$ 1.250.000». Las otras monedas usan su
   código: «USD 8,99».
 - La tasa se muestra con su fecha y su fuente.

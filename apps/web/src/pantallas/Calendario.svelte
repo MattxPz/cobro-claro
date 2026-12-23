@@ -152,12 +152,12 @@
 
 <style>
   .intro {
-    margin: 0.75rem 0 1.25rem;
+    margin: var(--espacio-3) 0 var(--espacio-5);
   }
   .campos {
     margin-top: 0;
   }
   .filas .marca-campo {
-    padding: 0.35rem 0;
+    padding: var(--espacio-1) 0;
   }
 </style>

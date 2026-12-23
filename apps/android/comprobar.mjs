@@ -40,6 +40,13 @@ exigir(
   datos.includes(`package: name='${identifier}'`),
   'El identificador no es el esperado',
 );
+const { version: esperadaEnApp } = JSON.parse(
+  readFileSync(join(raiz, '../../package.json'), 'utf8'),
+);
+exigir(
+  datos.includes(`versionName='${esperadaEnApp}'`),
+  `El APK no es la versión ${esperadaEnApp}`,
+);
 exigir(!datos.includes('application-debuggable'), 'El APK permite depuración');
 exigir(/native-code: 'arm64-v8a'\s/.test(datos), 'El APK no es solo para arm64');
 const pedidos = [...datos.matchAll(/uses-permission[^:]*: name='([^']+)'/g)]

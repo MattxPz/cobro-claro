@@ -11,8 +11,8 @@
   import { normalizar } from '../servicios';
   import { textos } from '../textos';
   import {
-    leer_decimal,
     leer_monto,
+    leer_porcentaje,
     registrar_reparto,
     type Division,
     type Participante,
@@ -123,8 +123,7 @@
             tipo === 'montos_fijos'
               ? leer_monto(texto, propia, estado.formatos.separador)
               : 0n,
-          porcentaje:
-            tipo === 'porcentajes' ? leer_decimal(texto, estado.formatos.separador) : '0',
+          porcentaje: tipo === 'porcentajes' ? leer_porcentaje(texto) : '0',
         };
       } catch {
         hallados[id] = t.numero;
@@ -299,16 +298,16 @@
 
 <style>
   h1 + .explica {
-    margin-top: 0.5rem;
+    margin-top: var(--espacio-2);
   }
   .persona {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--espacio-4);
     min-height: var(--alto-boton);
   }
   .nueva {
-    margin-top: 1rem;
+    margin-top: var(--espacio-4);
   }
 </style>

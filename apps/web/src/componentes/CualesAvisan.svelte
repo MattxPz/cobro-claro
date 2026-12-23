@@ -39,6 +39,6 @@
 
 <style>
   .marca-campo {
-    padding: 0.35rem 0;
+    padding: var(--espacio-1) 0;
   }
 </style>

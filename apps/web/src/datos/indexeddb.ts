@@ -14,6 +14,16 @@ function abrir(): Promise<IDBDatabase> {
   });
 }
 
+export async function conservar(): Promise<void> {
+  try {
+    if (!(await navigator.storage?.persisted?.())) {
+      await navigator.storage?.persist?.();
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
 export function crearAlmacenIndexedDb(): Almacen {
   let conexion: Promise<IDBDatabase> | undefined;
 

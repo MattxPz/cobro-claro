@@ -21,6 +21,7 @@ pub fn suscripcion(id: &str, ciclo: Ciclo, primer_cobro: &str) -> Suscripcion {
         ciclo,
         primer_cobro: fecha(primer_cobro),
         calendarios: Vec::new(),
+        pausas: Vec::new(),
         empezo_como_prueba: false,
         estado: Estado::Activa,
         enlace_cancelacion: None,

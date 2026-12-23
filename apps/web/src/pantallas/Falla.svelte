@@ -2,6 +2,7 @@
   import Confirmar from '../componentes/Confirmar.svelte';
   import Importar from '../componentes/Importar.svelte';
   import { actualizar } from '../actualizacion.svelte';
+  import { correo } from '../correo/registro.svelte';
   import { estado } from '../estado.svelte';
   import { textos } from '../textos';
 
@@ -44,15 +45,20 @@
 {#if borrando}
   <Confirmar
     titulo={textos.ajustes.confirmarBorrar}
-    detalle={textos.ajustes.confirmarBorrarDetalle}
+    detalle={correo.encendido
+      ? textos.ajustes.confirmarBorrarConCorreo
+      : textos.ajustes.confirmarBorrarDetalle}
     confirmar={textos.ajustes.borrarTodo}
-    accion={() => estado.borrar()}
+    accion={async () => {
+      await estado.borrar();
+      await correo.apagar();
+    }}
     cerrar={() => (borrando = false)}
   />
 {/if}
 
 <style>
   .explica {
-    margin: 0.75rem 0 1.25rem;
+    margin: var(--espacio-3) 0 var(--espacio-5);
   }
 </style>

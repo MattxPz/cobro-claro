@@ -224,7 +224,7 @@
                     parcial = deuda;
                   }}
                 >
-                  {t.parcial}
+                  {t.parcialCorto}
                 </button>
                 {#if cobro.pagador === YO}
                   <button
@@ -303,7 +303,7 @@
 
 <style>
   .intro {
-    margin: 0.75rem 0 1.25rem;
+    margin: var(--espacio-3) 0 var(--espacio-5);
     max-width: 60ch;
   }
   .deuda .nombre {
@@ -312,8 +312,11 @@
   .deuda {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1rem;
-    padding: 0.75rem 0 0.25rem;
+    gap: 0 var(--espacio-4);
+    padding: var(--espacio-3) 0 var(--espacio-1);
+  }
+  .deuda .acciones {
+    column-gap: var(--espacio-4);
   }
   .deuda .sub,
   .deuda .acciones {

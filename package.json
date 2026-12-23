@@ -1,5 +1,6 @@
 {
   "name": "cobro-claro",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,7 +17,8 @@
     "dev": "npm run wasm && npm run dev -w apps/web",
     "build": "npm run wasm && npm run build -w apps/web",
     "test": "cargo test --workspace && npm run wasm && npm run test -w apps/web && npm run test -w crates/correo && npm run e2e -w apps/web",
-    "check": "cargo fmt --all --check && prettier --check . && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p motor-wasm -p correo --target wasm32-unknown-unknown -- -D warnings && npm run wasm && npm run check -w apps/web"
+    "check": "node version.mjs comprobar && cargo fmt --all --check && prettier --check . && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p motor-wasm -p correo --target wasm32-unknown-unknown -- -D warnings && npm run wasm && npm run check -w apps/web",
+    "version": "node version.mjs sincronizar"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

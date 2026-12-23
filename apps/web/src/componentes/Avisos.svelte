@@ -79,7 +79,7 @@
 
 <style>
   p.franja {
-    gap: 0.5rem;
+    gap: var(--espacio-2);
     font-weight: var(--peso-medio);
     min-height: var(--alto-tactil);
     flex-wrap: nowrap;

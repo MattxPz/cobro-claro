@@ -1,0 +1,61 @@
+name: Corregir datos de un país
+description: Un impuesto cambió, falta o tiene una fuente mejor
+title: 'Datos de '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Si te animas, puedes hacer el cambio directamente en datos/paises.json. CONTRIBUTING.md explica cómo,
+        sin instalar nada.
+  - type: dropdown
+    id: pais
+    attributes:
+      label: País
+      options:
+        - Argentina
+        - Bolivia
+        - Brasil
+        - Chile
+        - Colombia
+        - Ecuador
+        - México
+        - Perú
+        - Uruguay
+        - Venezuela
+    validations:
+      required: true
+  - type: input
+    id: cargo
+    attributes:
+      label: Impuesto o cargo
+      placeholder: IVA
+    validations:
+      required: true
+  - type: input
+    id: porcentaje
+    attributes:
+      label: Porcentaje correcto
+      placeholder: 19 %
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Enlace a la fuente oficial
+      description: La ley, el diario oficial o la autoridad tributaria. Una noticia no basta.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: cita
+    attributes:
+      label: Qué dice la fuente
+      description: Copia la frase y el número de artículo.
+    validations:
+      required: true
+  - type: input
+    id: vigencia
+    attributes:
+      label: Desde qué fecha rige
+      placeholder: 1 de enero de 2027

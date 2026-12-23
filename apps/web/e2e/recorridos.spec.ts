@@ -14,7 +14,7 @@ test('agrega la primera suscripción y la conserva al recargar', async ({ page }
   await page.getByRole('button', { name: 'Guardar' }).click();
 
   const titular = page.getByRole('heading', { level: 1 });
-  await expect(titular).toHaveText(/Mañana te cobran \$\s47\.600/);
+  await expect(titular).toHaveText(/Mañana te\scobran \$\s47\.600/);
   await expect(
     page.getByText('Es Netflix. Tu prueba gratis termina mañana'),
   ).toBeVisible();
@@ -136,7 +136,7 @@ test('sin tasa no inventa el costo y acepta una escrita a mano', async ({ page }
   await preparar(page, false);
   await empezar(page);
   await agregar(page, 'Cine en Casa', '10', '2026-12-09');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/te cobran USD\s10/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/te\scobran USD\s10/);
   await expect(page.getByText('No tenemos la tasa de COP')).toBeVisible();
   await page.getByRole('link', { name: 'Ir a Ajustes' }).click();
   await page.getByRole('button', { name: /Escribir otra tasa/ }).click();

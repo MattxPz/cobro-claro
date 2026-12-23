@@ -36,10 +36,10 @@
 <style>
   label {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: var(--espacio-3);
     min-height: var(--alto-tactil);
-    padding: 0.35rem 0;
+    padding: var(--espacio-2) 0;
     cursor: pointer;
   }
   b {

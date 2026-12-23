@@ -1,12 +1,16 @@
-use crate::calculo::{fechas_de_ciclo, fechas_desde, ultimo_cobro_hasta, validar};
+use crate::calculo::{
+    fechas_de_calendario, fechas_de_ciclo, fechas_desde, meses_de, ultimo_cobro_hasta, validar,
+};
+use crate::pausas::recortar_pausas;
 use crate::{
     AjusteDeCobro, Calendario, Ciclo, Cobro, ErrorMotor, Fecha, OpcionDeAjuste, Suscripcion,
 };
 
 const FECHAS_DE_MUESTRA: usize = 2;
+const MESES_DEL_ANIO: i64 = 12;
 const CADA_30_DIAS: Ciclo = Ciclo::CadaNDias { dias: 30 };
 
-fn dia_siguiente(fecha: Fecha) -> Result<Fecha, ErrorMotor> {
+pub(crate) fn dia_siguiente(fecha: Fecha) -> Result<Fecha, ErrorMotor> {
     fecha.sumar_dias(1).ok_or(ErrorMotor::FechaFueraDeRango)
 }
 
@@ -50,11 +54,52 @@ pub fn deducir_ciclos(desde: Fecha, siguiente: Fecha) -> Result<Vec<Ciclo>, Erro
     })
 }
 
-fn calendario_habitual(suscripcion: &Suscripcion) -> (Fecha, Ciclo) {
+pub(crate) fn calendario_habitual(suscripcion: &Suscripcion) -> (Fecha, Ciclo) {
     suscripcion.calendarios.last().map_or(
         (suscripcion.primer_cobro, suscripcion.ciclo),
         |calendario| (calendario.ancla, calendario.ciclo),
     )
+}
+
+fn ancla_con_el_dia_habitual(suscripcion: &Suscripcion, ultimo: Fecha, ciclo: Ciclo) -> Fecha {
+    let (ancla, habitual) = calendario_habitual(suscripcion);
+    let (Some(_), Some(meses)) = (meses_de(habitual), meses_de(ciclo)) else {
+        return ultimo;
+    };
+    let recortado = ancla.dia() > ultimo.dia()
+        && ancla.sumar_meses(ancla.meses_de_calendario_hasta(ultimo)) == Some(ultimo);
+    if !recortado {
+        return ultimo;
+    }
+    (1..=MESES_DEL_ANIO)
+        .find_map(|vuelta| {
+            ultimo
+                .sumar_meses(-meses.checked_mul(vuelta)?)?
+                .con_dia(ancla.dia())
+        })
+        .unwrap_or(ultimo)
+}
+
+pub fn siguientes_con_ciclo(
+    suscripcion: &Suscripcion,
+    ciclo: Ciclo,
+    hoy: Fecha,
+    cantidad: usize,
+) -> Result<Vec<Fecha>, ErrorMotor> {
+    validar(suscripcion)?;
+    let (_, habitual) = calendario_habitual(suscripcion);
+    let nueva = if habitual == ciclo {
+        suscripcion.clone()
+    } else {
+        cambiar_ritmo(suscripcion, ciclo, hoy)?
+    };
+    let desde = match ultimo_cobro_hasta(suscripcion, hoy)? {
+        Some(ultimo) => dia_siguiente(ultimo.fecha)?,
+        None => dia_siguiente(suscripcion.primer_cobro)?,
+    };
+    Ok(fechas_de_calendario(&nueva, desde)?
+        .take(cantidad)
+        .collect())
 }
 
 pub fn cambiar_ritmo(
@@ -70,7 +115,7 @@ pub fn cambiar_ritmo(
             .retain(|calendario| calendario.desde <= ultimo.fecha);
         nueva.calendarios.push(Calendario {
             desde: dia_siguiente(ultimo.fecha)?,
-            ancla: ultimo.fecha,
+            ancla: ancla_con_el_dia_habitual(suscripcion, ultimo.fecha, ciclo),
             ciclo,
         });
     } else {
@@ -184,6 +229,7 @@ pub fn mover_cobro(
     if let Some(primero) = nueva.precios.first_mut() {
         primero.desde = primero.desde.min(real);
     }
+    recortar_pausas(&mut nueva.pausas, esperado, real);
     nueva
         .tasas_de_cobros
         .retain(|guardadas| guardadas.fecha != real);

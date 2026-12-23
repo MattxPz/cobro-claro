@@ -229,9 +229,9 @@
 
 <style>
   h1 + .explica {
-    margin-top: 0.5rem;
+    margin-top: var(--espacio-2);
   }
   .campos {
-    margin-top: 0.75rem;
+    margin-top: var(--espacio-3);
   }
 </style>

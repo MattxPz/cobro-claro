@@ -109,6 +109,12 @@ pub enum ErrorMotor {
     CobroSinCambio {
         fecha: Fecha,
     },
+    ReanudacionInvalida {
+        fecha: Fecha,
+    },
+    PausaInvalida {
+        suscripcion_id: String,
+    },
     AjusteInvalido,
     CalendarioInvalido {
         suscripcion_id: String,

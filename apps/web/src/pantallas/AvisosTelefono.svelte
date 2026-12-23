@@ -145,12 +145,12 @@
 
 <style>
   .intro {
-    margin: 0.75rem 0 1.25rem;
+    margin: var(--espacio-3) 0 var(--espacio-5);
   }
   .ayuda {
     display: block;
   }
   .acciones {
-    margin: 1rem 0;
+    margin: var(--espacio-4) 0;
   }
 </style>

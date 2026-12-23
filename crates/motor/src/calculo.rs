@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
+use crate::pausas::{pausa_abierta, validar_pausas};
 use crate::{
     Aviso, Calendario, Ciclo, Cobro, ErrorMotor, Estado, Fecha, Moneda, PrecioVigente,
     PruebaPorTerminar, Suscripcion, TotalMoneda,
@@ -29,6 +30,20 @@ fn paso(ciclo: Ciclo, suscripcion_id: &str) -> Result<Paso, ErrorMotor> {
             suscripcion_id: suscripcion_id.to_owned(),
         }),
         _ => Ok(paso),
+    }
+}
+
+pub(crate) fn meses_de(ciclo: Ciclo) -> Option<i64> {
+    match paso(ciclo, "") {
+        Ok(Paso::Meses(meses)) => Some(meses),
+        _ => None,
+    }
+}
+
+pub(crate) fn paso_en_dias(ciclo: Ciclo) -> i64 {
+    match paso(ciclo, "") {
+        Ok(Paso::Dias(dias)) => dias,
+        _ => 0,
     }
 }
 
@@ -119,8 +134,8 @@ pub(crate) fn fechas_de_ciclo(
     Ok(tramo.fechas(desde))
 }
 
-fn primera_fecha(suscripcion: &Suscripcion) -> Result<Fecha, ErrorMotor> {
-    fechas_desde(suscripcion, Fecha::minima())?
+pub(crate) fn primera_fecha(suscripcion: &Suscripcion) -> Result<Fecha, ErrorMotor> {
+    fechas_de_calendario(suscripcion, Fecha::minima())?
         .next()
         .ok_or(ErrorMotor::FechaFueraDeRango)
 }
@@ -147,6 +162,7 @@ pub(crate) fn validar(suscripcion: &Suscripcion) -> Result<(), ErrorMotor> {
             suscripcion_id: suscripcion_id(),
         });
     }
+    validar_pausas(suscripcion)?;
     precio_vigente(suscripcion, suscripcion.primer_cobro)?;
     precio_vigente(suscripcion, primera_fecha(suscripcion)?).map(|_| ())
 }
@@ -190,7 +206,7 @@ fn fecha_numero(primera: Fecha, paso: Paso, numero: i64) -> Option<Fecha> {
     }
 }
 
-pub(crate) fn fechas_desde(
+pub(crate) fn fechas_de_calendario(
     suscripcion: &Suscripcion,
     desde: Fecha,
 ) -> Result<impl Iterator<Item = Fecha>, ErrorMotor> {
@@ -198,6 +214,20 @@ pub(crate) fn fechas_desde(
         .into_iter()
         .filter(move |tramo| tramo.hasta.is_none_or(|hasta| desde < hasta))
         .flat_map(move |tramo| tramo.fechas(desde)))
+}
+
+fn en_pausa(suscripcion: &Suscripcion, fecha: Fecha) -> bool {
+    suscripcion.pausas.iter().any(|pausa| pausa.contiene(fecha))
+}
+
+pub(crate) fn fechas_desde(
+    suscripcion: &Suscripcion,
+    desde: Fecha,
+) -> Result<impl Iterator<Item = Fecha>, ErrorMotor> {
+    let fin = pausa_abierta(suscripcion).map(|pausa| pausa.desde);
+    Ok(fechas_de_calendario(suscripcion, desde)?
+        .take_while(move |fecha| fin.is_none_or(|fin| *fecha < fin))
+        .filter(|fecha| !en_pausa(suscripcion, *fecha)))
 }
 
 fn cobro(suscripcion: &Suscripcion, fecha: Fecha) -> Result<Cobro, ErrorMotor> {
@@ -221,13 +251,21 @@ pub(crate) fn ultimo_cobro_hasta(
     suscripcion: &Suscripcion,
     hasta: Fecha,
 ) -> Result<Option<Cobro>, ErrorMotor> {
-    tramos(suscripcion)?
-        .into_iter()
-        .rev()
-        .filter(|tramo| tramo.desde <= hasta)
-        .find_map(|tramo| tramo.ultima_hasta(hasta))
-        .map(|fecha| cobro(suscripcion, fecha))
-        .transpose()
+    let tramos = tramos(suscripcion)?;
+    let ultima = |limite: Fecha| {
+        tramos
+            .iter()
+            .rev()
+            .filter(|tramo| tramo.desde <= limite)
+            .find_map(|tramo| tramo.ultima_hasta(limite))
+    };
+    let mut hallada = ultima(hasta);
+    for pausa in suscripcion.pausas.iter().rev() {
+        if hallada.is_some_and(|fecha| pausa.contiene(fecha)) {
+            hallada = pausa.desde.sumar_dias(-1).and_then(ultima);
+        }
+    }
+    hallada.map(|fecha| cobro(suscripcion, fecha)).transpose()
 }
 
 pub(crate) fn cobro_en(suscripcion: &Suscripcion, fecha: Fecha) -> Result<Cobro, ErrorMotor> {
@@ -284,6 +322,9 @@ pub fn pruebas_por_terminar(
     let mut pruebas = Vec::new();
     for suscripcion in activas(suscripciones).filter(|s| s.empezo_como_prueba) {
         let fecha_fin = primera_fecha(suscripcion)?;
+        if en_pausa(suscripcion, fecha_fin) {
+            continue;
+        }
         let Ok(dias_restantes) = u32::try_from(hoy.dias_hasta(fecha_fin)) else {
             continue;
         };

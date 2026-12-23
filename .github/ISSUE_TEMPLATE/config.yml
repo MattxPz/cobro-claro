@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Avisar de un fallo de seguridad
+    url: https://github.com/MattxPz/cobro-claro/security/advisories/new
+    about: Es privado. No abras un issue público.

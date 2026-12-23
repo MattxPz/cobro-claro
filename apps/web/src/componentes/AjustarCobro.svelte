@@ -1,7 +1,7 @@
 <script lang="ts">
   import { mensajeDe } from '../errores';
   import { estado } from '../estado.svelte';
-  import { textoCiclo } from '../formatos';
+  import { conMayuscula, textoCiclo } from '../formatos';
   import { textos } from '../textos';
   import {
     mover_cobro,
@@ -39,7 +39,7 @@
     if (ciclo.tipo === 'mensual') {
       return textos.formulario.mismoDia;
     }
-    return textoCiclo(ciclo).replace(/^./, (letra) => letra.toUpperCase());
+    return conMayuscula(textoCiclo(ciclo));
   }
 
   async function guardar(evento: SubmitEvent) {

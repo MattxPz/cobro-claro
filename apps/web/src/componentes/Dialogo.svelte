@@ -42,7 +42,7 @@
   dialog {
     width: min(30rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
-    padding: 1.5rem;
+    padding: var(--espacio-5);
     background: var(--color-fondo);
     color: var(--color-tinta);
     border: 2px solid var(--color-tinta);
@@ -56,6 +56,6 @@
     font-size: var(--texto-seccion);
     line-height: 1.25;
     font-weight: var(--peso-fuerte);
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--espacio-2);
   }
 </style>

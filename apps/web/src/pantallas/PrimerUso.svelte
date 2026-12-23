@@ -54,7 +54,7 @@
   header {
     background: var(--color-panel);
     color: var(--color-sobre-panel);
-    padding: 1.25rem 1rem 2rem;
+    padding: var(--espacio-5) var(--espacio-4) var(--espacio-6);
   }
   .marca {
     font-weight: var(--peso-fuerte);
@@ -66,19 +66,19 @@
     font-weight: var(--peso-fuerte);
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 2rem 0 0.75rem;
+    margin: var(--espacio-6) 0 var(--espacio-3);
   }
   .explica {
     max-width: 34ch;
     font-size: var(--texto-explica);
   }
   main {
-    padding: 2rem 1rem;
+    padding: var(--espacio-6) var(--espacio-4);
     max-width: 36rem;
   }
   form {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--espacio-5);
   }
   .pie {
     margin: 0;
@@ -90,10 +90,10 @@
       min-height: 100vh;
     }
     header {
-      padding: 2.5rem 2rem;
+      padding: var(--espacio-6) var(--espacio-6);
     }
     main {
-      padding: 9rem 3rem 3rem;
+      padding: calc(var(--espacio-7) * 3) var(--espacio-7) var(--espacio-7);
       max-width: 40rem;
     }
   }

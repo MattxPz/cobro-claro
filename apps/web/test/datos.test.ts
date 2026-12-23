@@ -126,6 +126,30 @@ describe('versiones', () => {
   });
 });
 
+describe('pausas anteriores a la versión 4', () => {
+  const conPausada = (version: number) => {
+    const [registro] = datos.registros;
+    const suscripcion = { ...registro?.suscripcion, estado: 'pausada' };
+    return interpretar({
+      version,
+      datos: { ...datos, registros: [{ ...registro, suscripcion }] },
+    });
+  };
+
+  test('anota desde cuándo está en pausa y conserva lo demás', () => {
+    const [registro] = conPausada(3).registros;
+    expect(registro?.suscripcion.pausas).toHaveLength(1);
+    expect(registro?.suscripcion.pausas?.[0]).not.toHaveProperty('hasta');
+    expect(registro?.suscripcion.precios).toEqual(
+      datos.registros[0]?.suscripcion.precios,
+    );
+  });
+
+  test('una copia nueva sin esa fecha está dañada', () => {
+    expect(() => conPausada(VERSION)).toThrow(ErrorCopia);
+  });
+});
+
 describe('formatos por país', () => {
   const limpio = (texto: string) => texto.replaceAll('\u00a0', ' ');
 

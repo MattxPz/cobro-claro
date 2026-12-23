@@ -81,6 +81,17 @@ describe('datos/paises.json', () => {
 });
 
 describe('costo real por país de un servicio de USD 9,99', () => {
+  const PORCENTAJES: Record<string, Record<string, EdicionCargo>> = {
+    AR: { iva: { porcentaje: '21' }, percepcion_ganancias: { porcentaje: '30' } },
+    BR: { iof: { porcentaje: '3.5' } },
+    CL: { iva: { porcentaje: '19' } },
+    CO: { iva: { porcentaje: '19' } },
+    EC: { iva: { porcentaje: '15' } },
+    MX: { iva: { porcentaje: '16' } },
+    PE: { igv: { porcentaje: '18' } },
+    UY: { iva: { porcentaje: '22' } },
+  };
+
   test.each<[string, string | null, bigint, bigint[], bigint]>([
     ['AR', '1655', 1653345n, [347202n, 496004n, 0n], 2496551n],
     ['BR', '5.652', 5646n, [198n, 0n], 5844n],
@@ -91,7 +102,7 @@ describe('costo real por país de un servicio de USD 9,99', () => {
     ['PE', '3.41', 3407n, [613n, 0n], 4020n],
     ['UY', '42.5', 42458n, [9341n, 0n], 51799n],
   ])('%s', (codigo, porDolar, precio, cargos, total) => {
-    const resultado = costo(codigo, porDolar);
+    const resultado = costo(codigo, porDolar, PORCENTAJES[codigo]);
     expect(resultado.precio_convertido).toBe(precio);
     expect(resultado.cargos.map(({ monto }) => monto)).toEqual(cargos);
     expect(resultado.total).toBe(total);

@@ -24,11 +24,13 @@ export async function registrar(): Promise<void> {
       new URL('sw.js', document.baseURI),
       { updateViaCache: 'none' },
     );
-    avisar(registro.waiting);
-    registro.addEventListener('updatefound', () => {
+    const vigilar = () => {
       const nuevo = registro.installing;
       nuevo?.addEventListener('statechange', () => avisar(nuevo));
-    });
+      avisar(registro.waiting);
+    };
+    registro.addEventListener('updatefound', vigilar);
+    vigilar();
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && navigator.onLine) {
         registro.update().catch((error: unknown) => console.warn(error));

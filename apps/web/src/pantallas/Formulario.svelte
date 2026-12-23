@@ -14,17 +14,22 @@
   import { categoriaDe, categorias, sueleSerPrepago, sugerir } from '../servicios';
   import { textos } from '../textos';
   import {
-    cambiar_primer_cobro,
     cambiar_ritmo,
     corregir_precio,
+    corregir_primer_cobro,
     deducir_ciclos,
+    fechas_al_reanudar,
     leer_monto,
     monedas,
+    pausar,
     precio_actual,
     proximo_cobro,
+    reanudar,
     registrar_cambio_de_precio,
+    siguientes_con_ciclo,
     siguientes_fechas,
     ultimo_cobro,
+    type CambioDeFecha,
     type Ciclo,
     type Moneda,
     type PrecioVigente,
@@ -71,17 +76,21 @@
     }
   });
   const elegido = $derived(deducidos[Number(deducido)] ?? deducidos[0]);
+  const siguientesCon = (posible: Ciclo) =>
+    previa && fecha === previa.primer_cobro && ultimo
+      ? siguientes_con_ciclo(previa, posible, estado.hoy, 2)
+      : siguientes_fechas(base, posible, 2);
   const opcionesRitmo = $derived.by(() => {
     try {
       return [
         {
           valor: 'mismo_dia',
-          fechas: siguientes_fechas(base, { tipo: 'mensual' }, 2),
+          fechas: siguientesCon({ tipo: 'mensual' }),
           detalle: t.mismoDia,
         },
         {
           valor: 'treinta',
-          fechas: siguientes_fechas(base, TREINTA, 2),
+          fechas: siguientesCon(TREINTA),
           detalle: t.cada30,
         },
         { valor: 'otra', fechas: [], detalle: t.otraFecha },
@@ -97,6 +106,30 @@
   const categoria = $derived(categoriaElegida ?? categoriaDe(nombre) ?? 'otros');
   let enlace = $state(previa?.enlace_cancelacion ?? '');
   let situacion = $state(previa?.estado ?? 'activa');
+  let vuelta = $state('igual');
+  let fechaVuelta = $state('');
+  const reactiva = $derived(
+    previa !== undefined && previa.estado !== 'activa' && situacion === 'activa',
+  );
+  const opcionesVuelta = $derived.by(() => {
+    const leido = reactiva ? leerCiclo() : null;
+    if (!previa || !leido) {
+      return [];
+    }
+    try {
+      const { suscripcion } = conCalendario(previa.id, leido);
+      return [
+        {
+          valor: 'igual',
+          fechas: fechas_al_reanudar(suscripcion, estado.hoy),
+          detalle: t.vueltaIgual,
+        },
+        { valor: 'otra', fechas: [], detalle: t.vueltaOtra },
+      ];
+    } catch {
+      return [];
+    }
+  });
 
   let errores = $state<Partial<Record<string, string>>>({});
   let general = $state('');
@@ -108,7 +141,11 @@
   let activa = $state(-1);
   const sugerencias = $derived(abiertas ? sugerir(nombre) : []);
 
-  let pregunta = $state.raw<{ base: Suscripcion; monto: bigint } | null>(null);
+  let pregunta = $state.raw<{
+    base: Suscripcion;
+    movidas: CambioDeFecha[];
+    monto: bigint;
+  } | null>(null);
   let tipoCambio = $state<'correccion' | 'cambio'>('correccion');
   let desde = $state(estado.hoy);
   let errorCambio = $state('');
@@ -170,28 +207,53 @@
       : { tipo: ciclo, meses: numero };
   }
 
-  function conCalendario(id: string, nuevo: Ciclo): Suscripcion {
+  function conCalendario(
+    id: string,
+    nuevo: Ciclo,
+  ): { suscripcion: Suscripcion; movidas: CambioDeFecha[] } {
     const actual = estado.registro(id)?.suscripcion ?? (previa as Suscripcion);
     if (fecha !== actual.primer_cobro) {
-      return { ...cambiar_primer_cobro(actual, fecha), ciclo: nuevo };
+      const divididos = estado.datos.compartidos
+        .filter(({ suscripcion_id }) => suscripcion_id === id)
+        .map((cobro) => cobro.fecha);
+      const { suscripcion, fechas } = corregir_primer_cobro(
+        actual,
+        fecha,
+        nuevo,
+        divididos,
+      );
+      return { suscripcion, movidas: fechas };
     }
-    return JSON.stringify(nuevo) === JSON.stringify(cicloDe(actual))
-      ? actual
-      : cambiar_ritmo(actual, nuevo, estado.hoy);
+    return {
+      suscripcion:
+        JSON.stringify(nuevo) === JSON.stringify(cicloDe(actual))
+          ? actual
+          : cambiar_ritmo(actual, nuevo, estado.hoy),
+      movidas: [],
+    };
+  }
+
+  function conEstado(suscripcion: Suscripcion): Suscripcion {
+    if (suscripcion.estado === situacion) {
+      return suscripcion;
+    }
+    return situacion === 'activa'
+      ? reanudar(suscripcion, vuelta === 'otra' ? fechaVuelta : undefined, estado.hoy)
+      : pausar(suscripcion, situacion, estado.hoy);
   }
 
   async function mostrarErrores() {
-    if (errores['enlace']) {
+    if (errores['enlace'] || errores['vuelta']) {
       avanzado = true;
     }
     await tick();
     formulario.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
   }
 
-  async function guardar(suscripcion: Suscripcion) {
+  async function guardar(suscripcion: Suscripcion, movidas: CambioDeFecha[] = []) {
     ocupado = true;
     try {
-      await estado.guardarRegistro({ suscripcion, incluye_impuestos: incluye });
+      await estado.guardarRegistro({ suscripcion, incluye_impuestos: incluye }, movidas);
       pregunta = null;
       estado.anunciar(textos.avisos.guardado);
       irSiSigueEn(origen, previa ? enlaces.detalle(suscripcion.id) : enlaces.inicio);
@@ -231,6 +293,9 @@
     if (enlace.trim() !== '' && !esEnlaceSeguro(enlace.trim())) {
       hallados['enlace'] = t.enlaceInvalido;
     }
+    if (reactiva && vuelta === 'otra' && !fechaVuelta) {
+      hallados['vuelta'] = t.faltaVuelta;
+    }
     errores = hallados;
     if (Object.keys(hallados).length > 0 || !leido) {
       await mostrarErrores();
@@ -240,12 +305,12 @@
       nombre: nombre.trim(),
       categoria,
       empezo_como_prueba: prueba,
-      estado: situacion,
     };
     try {
       if (!previa) {
         const nueva: Suscripcion = {
           ...comunes,
+          estado: 'activa',
           ciclo: leido,
           id: nuevoId(),
           primer_cobro: fecha,
@@ -256,7 +321,8 @@
         await guardar(nueva);
         return;
       }
-      const base: Suscripcion = { ...conCalendario(previa.id, leido), ...comunes };
+      const { suscripcion, movidas } = conCalendario(previa.id, leido);
+      const base = conEstado({ ...suscripcion, ...comunes });
       if (enlace.trim()) {
         base.enlace_cancelacion = enlace.trim();
       } else {
@@ -265,10 +331,10 @@
       proximo_cobro(base, estado.hoy);
       if (vigente && (vigente.monto !== monto || vigente.moneda !== moneda)) {
         errorCambio = '';
-        pregunta = { base, monto };
+        pregunta = { base, movidas, monto };
         return;
       }
-      await guardar(base);
+      await guardar(base, movidas);
     } catch (causa) {
       general = mensajeDe(causa);
     }
@@ -279,7 +345,7 @@
     if (!pregunta || ocupado) {
       return;
     }
-    const { base, monto } = pregunta;
+    const { base, movidas, monto } = pregunta;
     errorCambio = '';
     try {
       const actual = precio_actual(base, estado.hoy);
@@ -292,6 +358,7 @@
         tipoCambio === 'correccion'
           ? corregir_precio(base, nuevo)
           : registrar_cambio_de_precio(base, nuevo),
+        movidas,
       );
     } catch (causa) {
       errorCambio = mensajeDe(causa);
@@ -504,6 +571,29 @@
               </select>
             {/snippet}
           </Campo>
+          {#if opcionesVuelta.length > 0}
+            <div class="ritmo">
+              <Fechas
+                nombre="vuelta"
+                titulo={t.vuelta}
+                opciones={opcionesVuelta}
+                bind:valor={vuelta}
+              />
+              {#if vuelta === 'otra'}
+                <Campo
+                  id="vuelta"
+                  etiqueta={t.vueltaFecha}
+                  error={errores['vuelta']}
+                  ayuda={t.vueltaAyuda}
+                >
+                  {#snippet children(atributos)}
+                    <input {...atributos} type="date" bind:value={fechaVuelta} />
+                  {/snippet}
+                </Campo>
+              {/if}
+              <p class="sub">{t.vueltaPausa}</p>
+            </div>
+          {/if}
         {/if}
       </div>
     </details>
@@ -567,7 +657,7 @@
 <style>
   .ritmo {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--espacio-3);
   }
   .combo {
     position: relative;
@@ -587,9 +677,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--espacio-4);
     min-height: var(--alto-tactil);
-    padding: 0.25rem 0.75rem;
+    padding: var(--espacio-1) var(--espacio-3);
     cursor: pointer;
   }
   [role='option'][aria-selected='true'] {
@@ -601,8 +691,8 @@
   }
   .opcion {
     display: flex;
-    gap: 0.75rem;
-    padding: 0.6rem 0;
+    gap: var(--espacio-3);
+    padding: var(--espacio-2) 0;
     min-height: var(--alto-tactil);
     cursor: pointer;
   }

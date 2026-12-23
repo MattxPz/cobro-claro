@@ -1,9 +1,10 @@
 use motor::{
     AjusteDeCobro, AntiguedadTasa, Aviso, AvisoProgramado, Ciclo, Cobro, CobroCompartido,
-    CobroConCosto, CobroDeCalendario, Contexto, CostoReal, DatosMoneda, DesglosesAumento,
-    DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda, OpcionDeAjuste,
-    PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto,
-    Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
+    CobroConCosto, CobroDeCalendario, Contexto, CorreccionDeFecha, CostoReal, DatosMoneda,
+    DesglosesAumento, DiaDeCobros, DivisionPendiente, ErrorMotor, Estado, Fecha, MesDeCobros,
+    Moneda, OpcionDeAjuste, PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto,
+    ResumenGastos, Saldo, SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda,
+    VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -55,6 +56,10 @@ fn leer_moneda(texto: &str) -> Result<Moneda, JsValue> {
 
 fn leer_fecha(texto: &str) -> Result<Fecha, JsValue> {
     texto.parse().map_err(lanzar)
+}
+
+fn leer_fechas(textos: &[String]) -> Result<Vec<Fecha>, JsValue> {
+    textos.iter().map(|texto| leer_fecha(texto)).collect()
 }
 
 #[wasm_bindgen]
@@ -326,11 +331,93 @@ pub fn precio_actual(
 }
 
 #[wasm_bindgen]
-pub fn cambiar_primer_cobro(
+pub fn corregir_primer_cobro(
     suscripcion: Ts<Suscripcion>,
     fecha: &str,
+    ciclo: Ts<Ciclo>,
+    divididos: Vec<String>,
+) -> Result<Ts<CorreccionDeFecha>, JsValue> {
+    escribir(
+        motor::corregir_primer_cobro(
+            &leer(&suscripcion)?,
+            leer_fecha(fecha)?,
+            leer(&ciclo)?,
+            &leer_fechas(&divididos)?,
+        )
+        .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn pausar(
+    suscripcion: Ts<Suscripcion>,
+    estado: Ts<Estado>,
+    hoy: &str,
 ) -> Result<Ts<Suscripcion>, JsValue> {
-    escribir(motor::cambiar_primer_cobro(&leer(&suscripcion)?, leer_fecha(fecha)?).map_err(lanzar)?)
+    escribir(motor::pausar(&leer(&suscripcion)?, leer(&estado)?, leer_fecha(hoy)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn reconocer_pausa(
+    suscripcion: Ts<Suscripcion>,
+    divididos: Vec<String>,
+    hoy: &str,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    escribir(
+        motor::reconocer_pausa(
+            &leer(&suscripcion)?,
+            &leer_fechas(&divididos)?,
+            leer_fecha(hoy)?,
+        )
+        .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn fechas_al_reanudar(suscripcion: Ts<Suscripcion>, hoy: &str) -> Result<Vec<String>, JsValue> {
+    Ok(
+        motor::fechas_al_reanudar(&leer(&suscripcion)?, leer_fecha(hoy)?)
+            .map_err(lanzar)?
+            .into_iter()
+            .map(String::from)
+            .collect(),
+    )
+}
+
+#[wasm_bindgen]
+pub fn reanudar(
+    suscripcion: Ts<Suscripcion>,
+    otro_dia: Option<String>,
+    hoy: &str,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    let otro_dia = otro_dia.as_deref().map(leer_fecha).transpose()?;
+    escribir(motor::reanudar(&leer(&suscripcion)?, otro_dia, leer_fecha(hoy)?).map_err(lanzar)?)
+}
+
+#[wasm_bindgen]
+pub fn siguientes_con_ciclo(
+    suscripcion: Ts<Suscripcion>,
+    ciclo: Ts<Ciclo>,
+    hoy: &str,
+    cantidad: usize,
+) -> Result<Vec<String>, JsValue> {
+    Ok(motor::siguientes_con_ciclo(
+        &leer(&suscripcion)?,
+        leer(&ciclo)?,
+        leer_fecha(hoy)?,
+        cantidad,
+    )
+    .map_err(lanzar)?
+    .into_iter()
+    .map(String::from)
+    .collect())
+}
+
+#[wasm_bindgen]
+pub fn leer_porcentaje(texto: &str) -> Result<String, JsValue> {
+    motor::leer_porcentaje(texto)
+        .map(String::from)
+        .map_err(lanzar)
 }
 
 #[wasm_bindgen]
@@ -347,10 +434,7 @@ pub fn dividir_pendientes(
     contexto: Ts<Contexto>,
     divididos: Vec<String>,
 ) -> Result<Ts<DivisionPendiente>, JsValue> {
-    let fechas = divididos
-        .iter()
-        .map(|texto| leer_fecha(texto))
-        .collect::<Result<Vec<_>, _>>()?;
+    let fechas = leer_fechas(&divididos)?;
     escribir(
         motor::dividir_pendientes(&leer(&suscripcion)?, &leer(&contexto)?, &fechas)
             .map_err(lanzar)?,

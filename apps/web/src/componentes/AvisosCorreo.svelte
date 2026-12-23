@@ -86,7 +86,12 @@
     {/if}
     <p>
       {t.noGuarda}
-      <a href={enlaces.privacidad} target="_blank" rel="noopener noreferrer">
+      <a
+        class="en-linea"
+        href={enlaces.privacidad}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {t.privacidad}
         <span class="oculto">{textos.comun.abreOtraPestana}</span>
       </a>
@@ -140,14 +145,14 @@
 
 <style>
   .campos {
-    margin: 0.5rem 0 1.25rem;
+    margin: var(--espacio-2) 0 var(--espacio-5);
     max-width: 60ch;
   }
   .guardado {
     list-style: disc;
-    padding: 0.35rem 0 0.35rem 1.25rem;
+    padding: var(--espacio-1) 0 var(--espacio-1) var(--espacio-5);
   }
   details {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--espacio-2);
   }
 </style>

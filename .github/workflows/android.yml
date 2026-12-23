@@ -2,6 +2,17 @@ name: Android
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      definitiva:
+        description: Usa el número más alto de esta versión
+        type: boolean
+        default: false
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
 
 permissions: {}
 
@@ -22,7 +33,7 @@ jobs:
   apk:
     name: APK firmado para arm64
     needs: revision
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' || inputs.definitiva }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -93,11 +104,12 @@ jobs:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/firma.p12
           ANDROID_KEY_ALIAS: cobro-claro
           VITE_SERVIDOR_CORREO: ${{ vars.SERVIDOR_CORREO }}
+          INTENTO: ${{ inputs.definitiva && 'final' || github.run_number }}
         run: |
           trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
           unset ANDROID_KEYSTORE_BASE64
-          printf '{"bundle":{"android":{"versionCode":%d}}}' "$GITHUB_RUN_NUMBER" > "$RUNNER_TEMP/version.json"
+          printf '{"bundle":{"android":{"versionCode":%d}}}' "$(node version.mjs codigo "$INTENTO")" > "$RUNNER_TEMP/version.json"
           npm run tauri -w apps/android -- android build --ci --apk --target aarch64 --config "$RUNNER_TEMP/version.json"
 
       - name: Comprobar el APK
@@ -108,7 +120,7 @@ jobs:
       - name: Guardar el APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: cobro-claro-${{ github.run_number }}
+          name: cobro-claro-apk
           path: ${{ runner.temp }}/cobro-claro.apk
           if-no-files-found: error
           retention-days: 90

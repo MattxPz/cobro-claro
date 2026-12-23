@@ -163,3 +163,37 @@ test('en 360 px y con el texto al doble nada se sale', async ({ page }) => {
   );
   expect(sobra).toBeLessThanOrEqual(0);
 });
+
+test('con los datos dañados, borrar todo también da de baja el correo', async ({
+  page,
+}) => {
+  const direccion = `dani${Date.now()}@example.com`;
+  await entrar(page);
+  await page.getByRole('checkbox', { name: 'Correo', exact: true }).check();
+  await page.getByLabel('Tu correo').fill(direccion);
+  await page.getByRole('button', { name: 'Enviarme la confirmación' }).click();
+  await expect(page.getByText(`Falta confirmar ${direccion}.`)).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolver) => {
+        const peticion = indexedDB.open('cobro-claro', 1);
+        peticion.onsuccess = () => {
+          const transaccion = peticion.result.transaction('documento', 'readwrite');
+          transaccion.objectStore('documento').put({ version: 3, datos: {} }, 'actual');
+          transaccion.oncomplete = () => {
+            peticion.result.close();
+            resolver();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  const borrado = page.waitForResponse(
+    (respuesta) => respuesta.request().method() === 'DELETE',
+  );
+  await page.getByRole('button', { name: 'Borrar todos los datos' }).click();
+  await expect(page.getByRole('dialog')).toContainText('te damos de baja');
+  await page.getByRole('button', { name: 'Borrar todo', exact: true }).click();
+  expect((await borrado).status()).toBe(204);
+  await expect.poll(() => page.evaluate(() => localStorage.length)).toBe(0);
+});

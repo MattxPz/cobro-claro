@@ -42,10 +42,10 @@
 
 <style>
   .acciones {
-    margin-top: 1.25rem;
+    margin-top: var(--espacio-5);
     justify-content: space-between;
   }
   .nota {
-    margin-top: 0.75rem;
+    margin-top: var(--espacio-3);
   }
 </style>

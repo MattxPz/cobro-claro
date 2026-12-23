@@ -3,7 +3,7 @@ mod comun;
 use comun::{fecha, suscripcion};
 use motor::{
     AjusteDeCobro, Calendario, Ciclo, ErrorMotor, Fecha, Moneda, OpcionDeAjuste, Suscripcion, Tasa,
-    TasasDeCobro, cambiar_primer_cobro, cambiar_ritmo, cobros_entre, deducir_ciclos, mover_cobro,
+    TasasDeCobro, cambiar_ritmo, cobros_entre, corregir_primer_cobro, deducir_ciclos, mover_cobro,
     opciones_de_ajuste, proximo_cobro, pruebas_por_terminar, siguientes_fechas, totales_del_mes,
     ultimo_cobro,
 };
@@ -227,7 +227,9 @@ fn ajustes_que_no_proceden() {
 fn cambiar_la_primera_fecha_reinicia_el_calendario() {
     let s = suscripcion("a", Ciclo::Mensual, "2026-09-10");
     let s = cambiar_ritmo(&s, TREINTA, fecha("2026-12-22")).unwrap();
-    let s = cambiar_primer_cobro(&s, fecha("2026-12-01")).unwrap();
+    let s = corregir_primer_cobro(&s, fecha("2026-12-01"), s.ciclo, &[])
+        .unwrap()
+        .suscripcion;
     assert!(s.calendarios.is_empty());
 }
 

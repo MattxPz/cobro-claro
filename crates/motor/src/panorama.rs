@@ -6,11 +6,12 @@ use crate::calculo::{
 };
 use crate::compartido::{dividir_cobro, validar_reparto};
 use crate::costo::{MAX_DIAS_TASA_RECIENTE, costo_real, entero, validar_tasas};
+use crate::pausas::pausa_abierta;
 use crate::{
-    AvisoProgramado, Cobro, CobroConCosto, CobroDeCalendario, CobroSinDividir, Contexto, Decimal,
-    DiaDeCobros, DivisionPendiente, ErrorMotor, Estado, Fecha, GastoCategoria, GastoSuscripcion,
-    MesDeCobros, Moneda, PrecioVigente, ResultadoCosto, ResumenGastos, SolicitudCosto, Suscripcion,
-    SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado,
+    AvisoProgramado, Cargo, ClaseCargo, Cobro, CobroConCosto, CobroDeCalendario, CobroSinDividir,
+    Contexto, Decimal, DiaDeCobros, DivisionPendiente, ErrorMotor, Estado, Fecha, GastoCategoria,
+    GastoSuscripcion, MesDeCobros, Moneda, PrecioVigente, ResultadoCosto, ResumenGastos,
+    SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado,
 };
 
 pub const MAX_AVISOS_PROGRAMADOS: usize = 400;
@@ -19,7 +20,19 @@ const DECIMALES_REPARTO: u8 = 1;
 const NUMERO_MAXIMO: u32 = 0x7fff_ffff;
 
 fn tasas_para(cobro: &Cobro, contexto: &Contexto) -> Vec<Tasa> {
-    let mut tasas = cobro.tasas.clone();
+    let mut tasas: Vec<Tasa> = cobro
+        .tasas
+        .iter()
+        .filter(|tasa| {
+            tasa.cargos_incluidos.iter().all(|incluido| {
+                contexto
+                    .cargos
+                    .iter()
+                    .any(|cargo| cargo.id == incluido.cargo_id)
+            })
+        })
+        .cloned()
+        .collect();
     let guardadas: HashSet<Moneda> = tasas.iter().map(|tasa| tasa.moneda).collect();
     tasas.extend(
         contexto
@@ -36,18 +49,25 @@ fn costo_de(
     con_cargos: &SuscripcionConCargos,
     contexto: &Contexto,
 ) -> ResultadoCosto {
+    let en_otra_moneda = cobro.moneda != contexto.moneda;
+    let cargos: Vec<Cargo> = contexto
+        .cargos
+        .iter()
+        .filter(|cargo| en_otra_moneda || cargo.clase != ClaseCargo::Comision)
+        .cloned()
+        .collect();
     let solicitud = SolicitudCosto {
         precio: cobro.monto,
         moneda: cobro.moneda,
         moneda_destino: contexto.moneda,
         tasas: tasas_para(cobro, contexto),
-        cargos: contexto.cargos.clone(),
         cargos_incluidos_en_precio: con_cargos
             .cargos_incluidos_en_precio
             .iter()
-            .filter(|id| contexto.cargos.iter().any(|cargo| cargo.id == **id))
+            .filter(|id| cargos.iter().any(|cargo| cargo.id == **id))
             .cloned()
             .collect(),
+        cargos,
     };
     match costo_real(&solicitud) {
         Ok(costo) => ResultadoCosto::Calculado { costo },
@@ -361,11 +381,18 @@ pub fn resumen_de_gastos(
     let mut mensual = sin_total();
     let mut por_categoria: BTreeMap<String, i64> = BTreeMap::new();
     let mut gastos = Vec::new();
-    for con_cargos in vigentes(suscripciones) {
+    for con_cargos in suscripciones {
         let suscripcion = &con_cargos.suscripcion;
+        let activa = suscripcion.estado == Estado::Activa;
+        if !activa && pausa_abierta(suscripcion).is_none() {
+            continue;
+        }
         for cobro in cobros_de(suscripcion, inicio, fin)? {
             let costo = total_calculado(&costo_de(&cobro, con_cargos, contexto));
             agregar(&mut mes, costo, moneda)?;
+        }
+        if !activa {
+            continue;
         }
         let Some(ultimo) = ultimo_cobro_hasta(suscripcion, fin)? else {
             continue;
@@ -419,20 +446,6 @@ pub fn precio_actual(suscripcion: &Suscripcion, hoy: Fecha) -> Result<PrecioVige
     precio_vigente(suscripcion, hoy)
         .or_else(|_| precio_vigente(suscripcion, suscripcion.primer_cobro))
         .copied()
-}
-
-pub fn cambiar_primer_cobro(
-    suscripcion: &Suscripcion,
-    fecha: Fecha,
-) -> Result<Suscripcion, ErrorMotor> {
-    let mut nueva = suscripcion.clone();
-    nueva.primer_cobro = fecha;
-    nueva.calendarios.clear();
-    if let Some(primero) = nueva.precios.first_mut() {
-        primero.desde = primero.desde.min(fecha);
-    }
-    validar(&nueva)?;
-    Ok(nueva)
 }
 
 pub fn poner_al_dia(
@@ -516,6 +529,11 @@ pub fn dividir_pendientes(
 pub fn validar_suscripciones(suscripciones: &[Suscripcion]) -> Result<(), ErrorMotor> {
     validar_lista(suscripciones)?;
     for suscripcion in suscripciones {
+        if suscripcion.estado != Estado::Activa && pausa_abierta(suscripcion).is_none() {
+            return Err(ErrorMotor::PausaInvalida {
+                suscripcion_id: suscripcion.id.clone(),
+            });
+        }
         for guardadas in &suscripcion.tasas_de_cobros {
             validar_tasas(&guardadas.tasas)?;
         }

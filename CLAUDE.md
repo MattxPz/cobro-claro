@@ -15,6 +15,7 @@ una app de Android. Ambas comparten un motor de cálculo en Rust.
 - `apps/web`: Svelte 5, TypeScript estricto y Vite.
 - `apps/web/src/textos.ts`: textos visibles de la interfaz.
 - `apps/web/src/wasm`: generado por `npm run wasm`; no se edita ni se versiona.
+- `version.mjs`: copia el número de versión de `package.json` a Rust. No lo cambies en otro lugar.
 - `docs/PRIVACIDAD.md`: qué datos se guardan, en lenguaje simple.
 - `docs/ESTADO.md`: qué está hecho, qué falta y qué debe saber la próxima sesión.
 - `docs/DECISIONES.md`: cada decisión técnica con su motivo, en dos o tres líneas.

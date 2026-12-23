@@ -15,7 +15,7 @@
 - `mensajeParaPedirPago` en `apps/web/src/mensajes.ts` arma el texto para pedir un pago. No
   envía nada.
 - Tasas en `apps/web/src/tasas`: DolarApi, tasa manual, elección entre varias tasas y
-  última tasa guardada en `localStorage`. Se usa con `crearServicioTasas`.
+  última tasa guardada con los demás datos. Se usa con `crearServicioTasas`.
 - Perfiles de diez países en `datos/paises.json`, con esquema en `paises.schema.json`.
   `cargosDe` en `apps/web/src/paises.ts` aplica los cambios de la persona.
 - Las funciones del motor están expuestas en WebAssembly con tipos de TypeScript generados.
@@ -28,6 +28,9 @@
   lectura de montos escritos.
 - Calendarios en `calendario.rs`: el mismo día cada mes, cada 30 días u otro ciclo deducido de dos
   fechas. «Me cobraron otro día» ajusta el último cobro sin tocar los anteriores.
+- Pausas con fecha en `pausas.rs`: los cobros de una pausa no se cuentan ni crean deudas. Al reactivar se
+  elige el mismo día de siempre u otro.
+- `correccion.rs` mueve deudas y tasas guardadas cuando se corrige el primer cobro.
 - Datos en IndexedDB detrás de la interfaz `Almacen`, con versión, migraciones y copia en JSON.
 - Sugerencias de servicios con categoría en `datos/servicios.json`, sin logotipos ni precios.
 - Pruebas en navegador real con Playwright en `apps/web/e2e`.
@@ -50,17 +53,24 @@
 - En Ajustes se elige notificación, correo, ambas o ninguna. La web lo maneja en `src/correo`.
 - `docs/PRIVACIDAD.md` explica qué guarda el servidor y por cuánto tiempo.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
-- README provisional, licencia MIT y archivos de configuración.
+- `version.yml` crea un borrador de versión con el APK firmado y su SHA-256 al subir una etiqueta. **Pasa
+  actionlint, pero no se ha ejecutado.** El número se cambia con
+  `npm version X.Y.Z --no-git-tag-version`.
+- README con capturas reales y datos inventados, guías de contribución, conducta y seguridad, plantillas de
+  issues, `CHANGELOG.md` y `docs/PRIMERAS_TAREAS.md`.
+- Licencia MIT y archivos de configuración.
 
 ## Falta
 
-- Activar GitHub Pages en el repositorio y confirmar la primera publicación. Los flujos pasan
-  actionlint, pero aún no se han ejecutado en GitHub.
+- Confirmar que la publicación vuelve a pasar en GitHub. La del 22 de diciembre de 2026 falló por una prueba
+  que recargaba antes de guardar; ya espera. La web en línea es la anterior a los avisos por correo.
 - Desplegar el servidor de correo: dominio en Resend, base D1, secretos y la variable
-  `SERVIDOR_CORREO` en GitHub. Los pasos están en el README.
+  `SERVIDOR_CORREO` en GitHub. Los pasos están en `docs/CORREO.md`.
 - Tras desplegar, revisar en Cloudflare la CPU de la tarea con envíos reales. El plan gratis da 10 ms;
   si se acerca, baja `POR_LOTE` en `tarea.rs`.
 - Ver los correos en Gmail, Outlook y un teléfono, en claro y en oscuro.
+- Riesgo conocido: con 10 registros por red, ocho redes agotan el cupo diario de registros del correo.
+  Evitarlo pide un captcha o aprobar registros a mano.
 - Avisar al servidor cuando un correo rebota o se marca como no deseado: hoy se sigue intentando.
 - Retirar del calendario los cobros de una suscripción cancelada: hay que borrarlos a mano.
 - Crear la clave de firma, guardarla en los secretos y compilar el primer APK.
@@ -84,7 +94,8 @@
 - Las pruebas del Worker usan `build/`: ejecuta `npm run test -w crates/correo`, que lo compila antes.
 - El identificador `io.github.mattxpz.cobroclaro`, `useHttpsScheme` y la clave de firma no se
   cambian: Android trataría la app como otra o perdería los datos.
-- No renombres `android.yml`: el número de versión sale de su contador de ejecuciones.
+- El contador de `android.yml` forma parte del número interno del APK de prueba. Si se renombra, empieza de
+  cero: sube antes la versión.
 - `tauri-plugin-notification` está fijado. Antes de subirlo, revisa que `batch` siga guardando
   `sourceJson`: de eso depende que los avisos sobrevivan a un reinicio.
 - `apps/android/gen` se genera en GitHub y no se versiona. Si la plantilla de Tauri cambia,
@@ -101,7 +112,11 @@
 - El ciclo vigente es el del último elemento de `calendarios`, o `ciclo` si no hay ninguno. En la
   web se lee con `cicloDe`.
 - Cambiar solo el ciclo cuenta desde el último cobro. Cambiar la fecha del primer cobro reinicia el
-  calendario completo y puede volver a generar deudas compartidas en las fechas nuevas.
+  calendario completo y mueve las deudas a las fechas nuevas.
+- Una suscripción que no está activa debe tener una pausa abierta: usa `pausar` y `reanudar`, no cambies
+  `estado` a mano.
+- GitHub ejecuta las pruebas con 4 núcleos. Antes de recargar o cerrar una página en una prueba, espera a
+  que se vea lo guardado.
 - `prepago` en `datos/servicios.json` solo muestra una nota; no decide el ciclo.
 - La interfaz no calcula: si necesita una fecha o un monto nuevo, se agrega al motor.
 - Todo se guarda como un solo documento. Al cambiar su forma, sube `VERSION` en
@@ -109,6 +124,8 @@
 - La tasa de un cobro se guarda sola si la app se abre ese día o hasta tres días después. Sin dos
   cobros con tasa no hay desglose del aumento.
 - Los cobros compartidos se generan al abrir la app. Si el cobro es antiguo, usan la tasa actual.
+- Si cambia la pantalla de Cobros o Gastos, vuelve a tomar las imágenes de `docs/capturas` con servicios
+  inventados.
 - La pantalla de referencia `design/propuestas/1-linea.html` lee `tokens.css`.
 - `npm run test` necesita el navegador de Playwright: `npx playwright install chromium`.
 - `Suscripcion` ya no tiene `precio` ni `moneda`: usa `precios`, ordenados por fecha. El

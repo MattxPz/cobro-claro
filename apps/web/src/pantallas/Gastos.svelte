@@ -112,7 +112,6 @@
                 {formatos.dinero(precio.monto, precio.moneda)}
                 {textoCiclo(cicloDe(suscripcion))}
               </span>
-              {#if mensual !== undefined}<span class="sub estado">{t.alMes}</span>{/if}
             </a>
           </li>
         {/each}
@@ -124,15 +123,15 @@
 
 <style>
   .vacio {
-    margin: 0.75rem 0 1.25rem;
+    margin: var(--espacio-3) 0 var(--espacio-5);
   }
   .totales {
-    margin-top: 1rem;
+    margin-top: var(--espacio-4);
   }
   .grande {
-    gap: 0 1rem;
+    gap: 0 var(--espacio-4);
     align-items: baseline;
-    padding: 0.75rem 0;
+    padding: var(--espacio-3) 0;
     display: flex;
     flex-wrap: wrap;
   }
@@ -161,15 +160,15 @@
     font-weight: var(--peso-fuerte);
   }
   .categoria {
-    gap: 0.15rem 1rem;
+    gap: var(--espacio-1) var(--espacio-4);
     align-items: center;
-    padding: 0.6rem 0;
+    padding: var(--espacio-2) 0;
     display: flex;
     flex-wrap: wrap;
   }
   .parte {
     font-weight: var(--peso-normal);
-    margin-left: 0.35rem;
+    margin-left: var(--espacio-1);
   }
   .barra {
     display: block;
@@ -184,12 +183,16 @@
     background: var(--color-tinta);
   }
   .fila {
-    gap: 0 1rem;
-    padding: 0.75rem 0;
+    gap: 0 var(--espacio-4);
+    padding: var(--espacio-3) 0;
     min-height: var(--alto-fila);
     text-decoration: none;
     display: flex;
     flex-wrap: wrap;
+  }
+  .categoria:first-child,
+  li:first-child .fila {
+    padding-top: 0;
   }
   .fila:hover .nombre {
     text-decoration: underline;

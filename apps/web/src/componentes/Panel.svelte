@@ -137,12 +137,12 @@
 
 <style>
   .panel {
-    padding: 0.5rem var(--margen-pagina) 0;
+    padding: var(--espacio-2) var(--margen-pagina) 0;
   }
   .panel.inicio {
     background: var(--color-panel);
     color: var(--color-sobre-panel);
-    padding-bottom: 1.5rem;
+    padding-bottom: var(--espacio-5);
   }
   .cabeza {
     display: flex;
@@ -171,7 +171,7 @@
     font-weight: var(--peso-fuerte);
     letter-spacing: -0.02em;
     text-wrap: balance;
-    margin: 0.75rem 0;
+    margin: var(--espacio-3) 0;
   }
   .titular.largo {
     font-size: var(--texto-pantalla);
@@ -181,7 +181,7 @@
     font-size: var(--texto-explica);
   }
   .boton {
-    margin-top: 1.125rem;
+    margin-top: var(--espacio-4);
   }
   .inicio :global(:focus-visible) {
     outline-color: var(--color-sobre-panel);
@@ -211,7 +211,7 @@
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 0.1rem;
+    gap: var(--espacio-1);
     min-height: 3.75rem;
     font-size: var(--texto-nav);
     text-decoration: none;
@@ -227,7 +227,7 @@
     .panel.inicio {
       background: var(--color-panel);
       color: var(--color-sobre-panel);
-      padding: 1.5rem 2rem;
+      padding: var(--espacio-5) var(--espacio-6);
       position: sticky;
       top: 0;
       height: 100vh;
@@ -239,7 +239,7 @@
       display: block;
     }
     .titular {
-      margin-top: 3rem;
+      margin-top: var(--espacio-7);
     }
     .panel :global(:focus-visible),
     .inicio nav :global(:focus-visible) {
@@ -248,7 +248,7 @@
     nav {
       position: static;
       margin-top: auto;
-      padding-top: 1.5rem;
+      padding-top: var(--espacio-5);
       background: none;
       color: inherit;
       border: 0;
@@ -260,7 +260,7 @@
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--espacio-3);
       min-height: var(--alto-tactil);
       color: inherit;
     }

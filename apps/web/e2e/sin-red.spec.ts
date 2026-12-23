@@ -152,6 +152,7 @@ test('avisa de una versión nueva y solo actualiza cuando la persona quiere', as
   const cachesGuardadas = () => page.evaluate(() => caches.keys());
   await page.goto(direccion);
   await page.getByRole('button', { name: 'Saltar por ahora' }).click();
+  await expect(page.getByRole('link', { name: 'Agregar suscripción' })).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))

@@ -82,6 +82,9 @@ main:focus {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+a.en-linea {
+  padding-block: var(--espacio-3);
+}
 .salto {
   position: absolute;
   left: -999px;
@@ -91,7 +94,7 @@ main:focus {
   top: 1rem;
   z-index: 9;
   background: var(--color-fondo);
-  padding: 0.75rem;
+  padding: var(--espacio-3);
 }
 .monto {
   text-align: right;
@@ -117,7 +120,7 @@ main:focus {
 .nota {
   display: flex;
   align-items: flex-start;
-  gap: 0.35rem;
+  gap: var(--espacio-1);
   font-size: var(--texto-apoyo);
   font-weight: var(--peso-medio);
 }
@@ -129,7 +132,7 @@ main:focus {
   align-items: center;
   justify-content: center;
   min-height: var(--alto-boton);
-  padding: 0.5rem 1.25rem;
+  padding: var(--espacio-2) 1.25rem;
   background: var(--color-boton);
   color: var(--color-sobre-boton);
   border: 0;
@@ -150,7 +153,7 @@ main:focus {
 .accion {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--espacio-1);
   min-height: var(--alto-tactil);
   padding: 0;
   background: none;
@@ -171,10 +174,10 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.5rem;
+  gap: var(--espacio-1) var(--espacio-5);
 }
 .pantalla {
-  padding: 1rem var(--margen-pagina) 2rem;
+  padding: var(--espacio-4) var(--margen-pagina) var(--espacio-6);
   max-width: 44rem;
 }
 .pantalla h1 {
@@ -194,10 +197,17 @@ main:focus {
   font-weight: var(--peso-monto);
 }
 .pantalla section {
-  margin-top: 2.25rem;
+  margin-top: var(--espacio-6);
 }
 .pantalla section > h2 {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--espacio-2);
+}
+.pantalla section > h2 + .filas > :first-child,
+.pantalla section > h2 + .dato {
+  padding-top: 0;
+}
+.pantalla section > h2 + .accion {
+  margin-top: calc(var(--espacio-2) * -1);
 }
 .explica {
   max-width: 60ch;
@@ -209,8 +219,8 @@ main:focus {
 .dato {
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.25rem 1rem;
-  padding: 0.6rem 0;
+  gap: var(--espacio-1) var(--espacio-4);
+  padding: var(--espacio-2) 0;
   display: flex;
   flex-wrap: wrap;
 }
@@ -234,18 +244,18 @@ main:focus {
 }
 .campos {
   display: grid;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-5);
 }
 .pareja {
-  gap: 0.75rem;
+  gap: var(--espacio-3);
   align-items: start;
   display: flex;
   flex-wrap: wrap;
 }
 .campo {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--espacio-1);
   min-width: 0;
 }
 .campo label {
@@ -261,7 +271,7 @@ textarea {
   width: 100%;
   min-width: 0;
   min-height: var(--alto-boton);
-  padding: 0.5rem 0.75rem;
+  padding: var(--espacio-2) var(--espacio-3);
   background: var(--color-fondo);
   border: 1px solid var(--color-suave);
   border-radius: var(--radio-marca);
@@ -281,7 +291,7 @@ input[type='radio'] {
 .marca-campo {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--espacio-3);
   min-height: var(--alto-tactil);
   cursor: pointer;
 }
@@ -289,7 +299,7 @@ input[type='radio'] {
   display: grid;
 }
 .pie {
-  margin-top: 1.5rem;
+  margin-top: var(--espacio-5);
   color: var(--color-suave);
   font-size: var(--texto-menor);
 }
@@ -300,17 +310,17 @@ input[type='radio'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1rem;
-  padding: 0.5rem var(--margen-pagina);
+  gap: 0 var(--espacio-4);
+  padding: var(--espacio-2) var(--margen-pagina);
   border-bottom: var(--raya-ancho) solid var(--color-raya);
   font-size: var(--texto-apoyo);
 }
 .franja p {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--espacio-2);
   align-items: flex-start;
-  padding: 0.4rem 0;
-  flex: 1 1 16rem;
+  padding: var(--espacio-2) 0;
+  flex: 1 1 auto;
   max-width: 70ch;
 }
 details > summary {
@@ -336,8 +346,8 @@ details[open] > summary .gira {
 }
 @media (min-width: 60rem) {
   .pantalla {
-    padding-top: 2rem;
-    padding-bottom: 4rem;
+    padding-top: var(--espacio-6);
+    padding-bottom: var(--espacio-7);
   }
 }
 

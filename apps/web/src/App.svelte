@@ -158,9 +158,9 @@
 
 <style>
   .espera {
-    padding: 1.25rem 1rem;
+    padding: var(--espacio-5) var(--espacio-4);
     display: grid;
-    gap: 1rem;
+    gap: var(--espacio-4);
   }
   .marca {
     font-weight: var(--peso-fuerte);
@@ -168,7 +168,7 @@
   }
   .contenido {
     min-width: 0;
-    padding-bottom: 5rem;
+    padding-bottom: calc(var(--espacio-7) + var(--espacio-6));
   }
   @media (min-width: 60rem) {
     .marco {

@@ -46,8 +46,8 @@
   div {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.2rem 0;
+    gap: var(--espacio-4);
+    padding: var(--espacio-1) 0;
   }
   dt {
     min-width: 0;

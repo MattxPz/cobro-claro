@@ -1,0 +1,58 @@
+name: Informar un error
+description: Algo no funciona o muestra un dato equivocado
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Los issues son públicos. Usa datos inventados y no incluyas tu correo ni tus suscripciones reales.
+  - type: textarea
+    id: que_paso
+    attributes:
+      label: Qué pasó
+      description: Cuenta qué viste y qué esperabas ver.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo repetirlo
+      placeholder: |
+        1. Agrego una suscripción de USD 10 con cobro el día 31.
+        2. Abro Cobros.
+        3. Aparece el 28 en vez del 30.
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: Dónde la usas
+      options:
+        - Web en el computador
+        - Web en el teléfono
+        - App de Android
+    validations:
+      required: true
+  - type: input
+    id: equipo
+    attributes:
+      label: Navegador o teléfono, y versión
+      placeholder: Chrome 143 en Android 15
+    validations:
+      required: true
+  - type: input
+    id: lugar
+    attributes:
+      label: País y moneda elegidos en Ajustes
+      placeholder: Colombia, COP
+  - type: textarea
+    id: captura
+    attributes:
+      label: Captura
+      description: Tapa o cambia los datos personales antes de subirla.
+  - type: checkboxes
+    id: seguridad
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: No es un fallo de seguridad. Esos se avisan en privado, como explica SECURITY.md.
+          required: true

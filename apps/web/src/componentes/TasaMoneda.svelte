@@ -58,6 +58,7 @@
         formatos.diaYMes(disponible.elegida.fecha),
       )}
       {#if disponible.origen !== 'manual'}<a
+          class="en-linea"
           href={URL_DOLARAPI}
           target="_blank"
           rel="noopener noreferrer"
@@ -143,7 +144,10 @@
 
 <style>
   .tasa {
-    padding: 0.75rem 0;
-    border-bottom: var(--raya-ancho) solid var(--color-raya);
+    padding-bottom: var(--espacio-2);
+  }
+  :global(.tasa) + .tasa {
+    padding-top: var(--espacio-3);
+    border-top: var(--raya-ancho) solid var(--color-raya);
   }
 </style>

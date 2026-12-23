@@ -1,4 +1,4 @@
-import { crearAlmacenIndexedDb } from './datos/indexeddb';
+import { conservar, crearAlmacenIndexedDb } from './datos/indexeddb';
 import { ErrorCopia, interpretar, VERSION } from './datos/formato';
 import {
   avisosIniciales,
@@ -16,6 +16,7 @@ import { comoTasa, type ResultadoTasa } from './tasas/tipos';
 import {
   dividir_pendientes,
   poner_al_dia,
+  type CambioDeFecha,
   type CobroSinDividir,
   type Contexto,
   type Moneda,
@@ -23,6 +24,9 @@ import {
   type SuscripcionConCargos,
   type Tasa,
 } from './wasm/motor_wasm';
+
+const CERROJO = 'cobro-claro';
+const REVISION_DEL_DIA = 30_000;
 
 type Fase = 'cargando' | 'listo' | 'error';
 
@@ -123,18 +127,44 @@ export class Estado {
       void this.actualizar();
     });
     window.addEventListener('offline', () => (this.conectado = false));
-    document.addEventListener('visibilitychange', () => {
-      const hoy = fechaLocal(new Date());
-      if (
-        document.visibilityState === 'visible' &&
-        this.fase === 'listo' &&
-        hoy !== this.hoy
-      ) {
-        this.hoy = hoy;
-        void this.actualizar();
-      }
-    });
+    document.addEventListener('visibilitychange', () => this.#revisarDia());
+    setInterval(() => this.#revisarDia(), REVISION_DEL_DIA);
     this.#canal?.addEventListener('message', () => void this.cargar());
+  }
+
+  #revisarDia(): void {
+    const hoy = fechaLocal(new Date());
+    if (
+      document.visibilityState === 'visible' &&
+      this.fase === 'listo' &&
+      hoy !== this.hoy
+    ) {
+      this.hoy = hoy;
+      void this.actualizar();
+    }
+  }
+
+  #enTurno<T>(tarea: () => Promise<T>): Promise<T> {
+    const turno = this.#cola.then(() =>
+      navigator.locks ? (navigator.locks.request(CERROJO, tarea) as Promise<T>) : tarea(),
+    );
+    this.#cola = turno.catch(() => undefined);
+    return turno;
+  }
+
+  async #leer(): Promise<Datos> {
+    const guardado = await this.#almacen.leer();
+    return guardado ? interpretar(guardado) : datosVacios();
+  }
+
+  async #escribir(datos: Datos): Promise<void> {
+    try {
+      await this.#almacen.guardar({ version: VERSION, datos });
+    } catch (error) {
+      throw new ErrorGuardado('guardar', { cause: error });
+    }
+    this.datos = datos;
+    this.#canal?.postMessage(null);
   }
 
   tasaPara(moneda: Moneda): Tasa[] {
@@ -168,9 +198,10 @@ export class Estado {
       this.fase = 'cargando';
     }
     try {
-      const guardado = await this.#almacen.leer();
-      this.datos = guardado ? interpretar(guardado) : datosVacios();
-      this.#textoTasas = this.datos.tasas;
+      await this.#enTurno(async () => {
+        this.datos = await this.#leer();
+        this.#textoTasas = this.datos.tasas;
+      });
       this.fase = 'listo';
     } catch (error) {
       console.error(error);
@@ -186,18 +217,13 @@ export class Estado {
   }
 
   aplicar(cambio: (datos: Datos) => Datos): Promise<void> {
-    const tarea = this.#cola.then(async () => {
-      const nuevos = cambio(this.datos);
-      try {
-        await this.#almacen.guardar({ version: VERSION, datos: nuevos });
-      } catch (error) {
-        throw new ErrorGuardado('guardar', { cause: error });
-      }
-      this.datos = nuevos;
-      this.#canal?.postMessage(null);
+    return this.#enTurno(async () => {
+      const actuales = await this.#leer().catch((error: unknown) => {
+        void this.cargar();
+        throw new ErrorGuardado('leer', { cause: error });
+      });
+      await this.#escribir(cambio(actuales));
     });
-    this.#cola = tarea.catch(() => undefined);
-    return tarea;
   }
 
   async actualizar(): Promise<void> {
@@ -279,7 +305,10 @@ export class Estado {
     });
   }
 
-  async guardarRegistro(registro: Registro): Promise<void> {
+  async guardarRegistro(
+    registro: Registro,
+    movidas: CambioDeFecha[] = [],
+  ): Promise<void> {
     await this.aplicar((datos) => {
       const existe = datos.registros.some(
         ({ suscripcion }) => suscripcion.id === registro.suscripcion.id,
@@ -291,8 +320,16 @@ export class Estado {
               otro.suscripcion.id === registro.suscripcion.id ? registro : otro,
             )
           : [...datos.registros, registro],
+        compartidos: datos.compartidos.map((cobro) => {
+          const cambio =
+            cobro.suscripcion_id === registro.suscripcion.id
+              ? movidas.find(({ antes }) => antes === cobro.fecha)
+              : undefined;
+          return cambio ? { ...cobro, fecha: cambio.despues } : cobro;
+        }),
       };
     });
+    void conservar();
     void this.actualizar();
   }
 
@@ -376,7 +413,8 @@ export class Estado {
   }
 
   async reemplazar(datos: Datos): Promise<void> {
-    await this.aplicar(() => datos);
+    await this.#enTurno(() => this.#escribir(datos));
+    void conservar();
     this.#textoTasas = datos.tasas;
     this.tasas = {};
     this.fase = 'listo';
@@ -384,12 +422,9 @@ export class Estado {
   }
 
   async borrar(): Promise<void> {
-    await this.#cola;
-    try {
-      await this.#almacen.borrar();
-    } catch (error) {
+    await this.#enTurno(() => this.#almacen.borrar()).catch((error: unknown) => {
       throw new ErrorGuardado('borrar', { cause: error });
-    }
+    });
     this.datos = datosVacios();
     this.#textoTasas = null;
     this.tasas = {};

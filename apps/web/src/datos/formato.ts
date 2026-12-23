@@ -1,9 +1,11 @@
 import { ANTICIPACIONES_DE_AVISO } from '../avisos';
 import { paises, type EdicionCargo } from '../paises';
 import { leerTasasGuardadas } from '../tasas/almacen';
+import { fechaLocal } from '../tasas/servicio';
 import {
   monedas,
   pagos_pendientes,
+  reconocer_pausa,
   saldos,
   validar_suscripciones,
   type CobroCompartido,
@@ -18,7 +20,7 @@ import {
   type Registro,
 } from './tipos';
 
-export const VERSION = 3;
+export const VERSION = 4;
 
 const FORMATO = 'cobro-claro';
 
@@ -34,7 +36,33 @@ function conAvisos(datos: unknown): unknown {
   };
 }
 
-const MIGRACIONES: Migraciones = { 1: (datos) => datos, 2: conAvisos };
+function conPausas(datos: unknown): unknown {
+  if (!esObjeto(datos) || !Array.isArray(datos['registros'])) {
+    return datos;
+  }
+  const { registros, compartidos } = datos;
+  const cobros = (Array.isArray(compartidos) ? compartidos : []) as CobroCompartido[];
+  const hoy = fechaLocal(new Date());
+  return {
+    ...datos,
+    registros: registros.map((registro: Registro) => ({
+      ...registro,
+      suscripcion: reconocer_pausa(
+        registro.suscripcion,
+        cobros
+          .filter(({ suscripcion_id }) => suscripcion_id === registro.suscripcion.id)
+          .map(({ fecha }) => fecha),
+        hoy,
+      ),
+    })),
+  };
+}
+
+const MIGRACIONES: Migraciones = {
+  1: (datos) => datos,
+  2: conAvisos,
+  3: conPausas,
+};
 
 export type MotivoCopia =
   'no_es_json' | 'no_es_copia' | 'version_nueva' | 'datos_invalidos';
