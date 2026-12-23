@@ -19,12 +19,17 @@
 - Perfiles de diez países en `datos/paises.json`, con esquema en `paises.schema.json`.
   `cargosDe` en `apps/web/src/paises.ts` aplica los cambios de la persona.
 - Las funciones del motor están expuestas en WebAssembly con tipos de TypeScript generados.
+- Identidad visual «La línea»: `PRODUCT.md`, `DESIGN.md`, tokens y tipografía Overpass en
+  `apps/web/src/estilos`. La pantalla de referencia es `design/propuestas/1-linea.html`.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
 - README provisional, licencia MIT y archivos de configuración.
 
 ## Falta
 
-- Guardar las suscripciones y diseñar la interfaz. La web aún solo muestra `saludo`.
+- Guardar las suscripciones y construir la interfaz con `DESIGN.md`. La web aún solo muestra
+  `saludo` y todavía no importa `tokens.css`.
+- Diseñar lo que `DESIGN.md` marca sin definir: formularios, errores, carga, listas vacías,
+  varios cobros el mismo día y meses con muchos cobros.
 - Conectar tasas, perfiles y `costo_real` a la interfaz, y guardar los porcentajes
   editados.
 - Confirmar en fuente oficial el IVA a servicios digitales de Bolivia y Venezuela. Están en
@@ -35,6 +40,8 @@
 
 ## Para la próxima sesión
 
+- La propuesta lee `tokens.css`: un cambio en los tokens también la cambia. Sus servicios,
+  precios y tasas son inventados.
 - `Suscripcion` ya no tiene `precio` ni `moneda`: usa `precios`, ordenados por fecha. El
   primero debe regir desde el primer cobro o antes.
 - Para dividir un cobro: calcula `costo_real` con el `monto`, la `moneda` y las `tasas` del

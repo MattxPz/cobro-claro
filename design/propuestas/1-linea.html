@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Propuesta 1: La línea</title>
+    <link rel="stylesheet" href="../../apps/web/src/estilos/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--color-fondo);
+        color: var(--color-tinta);
+        font-size: 1rem;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      p,
+      ol,
+      ul,
+      dl,
+      dd {
+        margin: 0;
+        padding: 0;
+      }
+      ol,
+      ul {
+        list-style: none;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      ::selection {
+        background: var(--color-seleccion);
+        color: var(--color-sobre-seleccion);
+      }
+      :focus-visible {
+        outline: var(--foco-ancho) solid var(--color-foco);
+        outline-offset: 2px;
+      }
+      .icono {
+        width: 1.25em;
+        height: 1.25em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .monto {
+        white-space: nowrap;
+        text-align: right;
+      }
+      .nota {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .salto {
+        position: absolute;
+        left: -999px;
+      }
+      .salto:focus {
+        left: 1rem;
+        top: 1rem;
+        z-index: 9;
+        background: var(--color-fondo);
+        padding: 0.75rem;
+      }
+      .oculto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      body {
+        font-family: var(--fuente);
+        padding-bottom: 5rem;
+      }
+      .panel {
+        background: var(--color-panel);
+        color: var(--color-sobre-panel);
+        padding: 0.5rem 1rem 1.5rem;
+      }
+      .cabeza {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 3.5rem;
+      }
+      .marca {
+        font-weight: 800;
+        font-size: var(--texto-marca);
+      }
+      .agregar {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: var(--alto-tactil);
+        padding: 0 0.25rem;
+        background: none;
+        border: 0;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: var(--texto-titular);
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        margin: 0.75rem 0 0.75rem;
+      }
+      .panel p.explica {
+        max-width: 34ch;
+        font-size: var(--texto-explica);
+      }
+      .boton {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--alto-boton);
+        padding: 0 1.25rem;
+        margin-top: 1.125rem;
+        background: var(--color-boton);
+        color: var(--color-sobre-boton);
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: var(--radio-boton);
+      }
+      .panel .boton:focus-visible,
+      .panel button:focus-visible,
+      .panel a:focus-visible {
+        outline-color: var(--color-sobre-panel);
+      }
+      .ruta {
+        padding: 0 1rem;
+      }
+      .ruta h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .linea > li {
+        display: grid;
+        grid-template-columns: 2.25rem 1.5rem minmax(0, 1fr);
+        column-gap: 0.5rem;
+        position: relative;
+      }
+      .linea > li::before {
+        content: '';
+        position: absolute;
+        left: 3.125rem;
+        width: var(--linea-ancho);
+        top: 0;
+        bottom: 0;
+        background: var(--color-linea);
+      }
+      .linea > li:first-child {
+        padding-top: 1.5rem;
+      }
+      .fecha {
+        text-align: right;
+        line-height: 1;
+        padding-top: 0.8rem;
+      }
+      .fecha b {
+        display: block;
+        font-size: var(--texto-dia);
+        font-weight: 800;
+      }
+      .fecha span {
+        font-size: var(--texto-menor);
+        color: var(--color-suave);
+      }
+      .estacion {
+        position: relative;
+        width: var(--estacion-tamano);
+        height: var(--estacion-tamano);
+        margin-top: 0.7rem;
+        border-radius: 50%;
+        background: var(--color-fondo);
+        border: var(--estacion-borde) solid var(--color-tinta);
+      }
+      .prueba .estacion {
+        border-radius: var(--radio-marca);
+        transform: rotate(45deg) scale(0.88);
+      }
+      .hoy .estacion {
+        width: 1.5rem;
+        height: 0.5rem;
+        border-radius: 0;
+        border: 0;
+        background: var(--color-tinta);
+        margin-top: 0.35rem;
+      }
+      .hoy p {
+        font-weight: 600;
+      }
+      .hoy .fecha {
+        padding-top: 0;
+      }
+      .hoy {
+        padding-bottom: 0.5rem;
+      }
+      .vacios {
+        grid-column: 2;
+        position: relative;
+        display: grid;
+        justify-items: center;
+      }
+      .vacios i {
+        display: block;
+        height: var(--linea-dia-vacio);
+        width: var(--linea-ancho);
+        border-bottom: 2px solid var(--color-fondo);
+      }
+      details {
+        min-width: 0;
+        border-bottom: 1px solid var(--color-raya);
+      }
+      summary {
+        list-style: none;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 0.5rem;
+        padding: 0.75rem 0;
+        min-height: var(--alto-fila);
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .nombre {
+        font-weight: 600;
+        font-size: var(--texto-nombre);
+      }
+      .monto {
+        font-weight: 700;
+        font-size: var(--texto-monto);
+      }
+      .sub {
+        color: var(--color-suave);
+        font-size: var(--texto-apoyo);
+      }
+      .ver {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 0.15rem;
+        color: var(--color-suave);
+        font-size: var(--texto-menor);
+      }
+      .ver .icono {
+        transition: transform var(--duracion) var(--curva);
+      }
+      details[open] .ver .icono {
+        transform: rotate(180deg);
+      }
+      .nota {
+        grid-column: 1/-1;
+        font-size: var(--texto-apoyo);
+        font-weight: 600;
+        margin-top: 0.25rem;
+      }
+      .desglose {
+        padding: 0 0 1rem;
+        font-size: var(--texto-apoyo);
+      }
+      .desglose div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.2rem 0;
+      }
+      .desglose dd {
+        white-space: nowrap;
+      }
+      .suma {
+        font-weight: 700;
+      }
+      .final .estacion {
+        border-radius: var(--radio-marca);
+        background: var(--color-tinta);
+      }
+      .linea > li.final::before {
+        bottom: auto;
+        height: 1.5rem;
+      }
+      .termina {
+        padding: 0.75rem 0 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 0.5rem;
+      }
+      .termina .monto {
+        font-size: var(--texto-total);
+        font-weight: 800;
+      }
+      .pie {
+        padding: 1.5rem 1rem;
+        color: var(--color-suave);
+        font-size: var(--texto-menor);
+      }
+      .nav {
+        position: fixed;
+        z-index: 2;
+        inset: auto 0 0;
+        background: var(--color-fondo);
+        border-top: 1px solid var(--color-raya);
+      }
+      .nav ul {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .nav a {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 0.1rem;
+        min-height: 3.75rem;
+        font-size: var(--texto-nav);
+        text-decoration: none;
+        color: var(--color-suave);
+      }
+      .nav a[aria-current] {
+        color: var(--color-tinta);
+        font-weight: 700;
+        box-shadow: inset 0 0.25rem var(--color-linea);
+      }
+      @media (min-width: 60rem) {
+        body {
+          padding: 0;
+          display: grid;
+          grid-template-columns: 24rem minmax(0, 1fr);
+        }
+        .panel {
+          padding: 1.5rem 2rem;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+        h1 {
+          margin-top: 3rem;
+        }
+        .boton {
+          align-self: flex-start;
+        }
+        .panel .nav {
+          position: static;
+          margin-top: auto;
+          background: none;
+          border: 0;
+        }
+        .nav ul {
+          display: block;
+        }
+        .nav a {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 0.75rem;
+          min-height: var(--alto-tactil);
+          color: inherit;
+        }
+        .nav a[aria-current] {
+          color: inherit;
+          box-shadow: none;
+          text-decoration: underline;
+          text-decoration-thickness: 0.2rem;
+          text-underline-offset: 0.35rem;
+        }
+        .ruta {
+          padding: 0 3rem;
+          max-width: 56rem;
+        }
+        .pie {
+          padding: 1.5rem 3rem 2rem;
+        }
+        .linea > li {
+          column-gap: 1.25rem;
+          grid-template-columns: 3rem 1.5rem minmax(0, 1fr);
+        }
+        .linea > li::before {
+          left: 4.625rem;
+        }
+        summary {
+          grid-template-columns: minmax(0, 1fr) 14rem 9rem;
+        }
+        summary .sub {
+          grid-column: 2;
+          grid-row: 1;
+          align-self: center;
+          text-align: right;
+        }
+        summary .monto {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .ver {
+          grid-column: 3;
+        }
+        .nota {
+          grid-column: 1/3;
+          grid-row: 2;
+          margin: 0;
+        }
+        .desglose {
+          max-width: 26rem;
+          margin-left: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="salto" href="#principal">Ir a los cobros</a>
+    <header class="panel">
+      <div class="cabeza">
+        <p class="marca">Cobro Claro</p>
+        <button class="agregar" type="button">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span>Agregar</span>
+        </button>
+      </div>
+      <h1>Mañana te cobran $&nbsp;42.153</h1>
+      <p class="explica">
+        Es Cine en Casa. Tu prueba gratis termina mañana: si no quieres seguir, cancela
+        hoy.
+      </p>
+      <a class="boton" href="#principal">Ver cómo cancelar</a>
+      <nav class="nav" aria-label="Principal">
+        <ul>
+          <li>
+            <a href="#principal" aria-current="page"
+              ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h9" /></svg
+              ><span>Cobros</span></a
+            >
+          </li>
+          <li>
+            <a href="#principal"
+              ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5"
+                /></svg
+              ><span>Suscripciones</span></a
+            >
+          </li>
+          <li>
+            <a href="#principal"
+              ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="9" r="3.5" />
+                <path
+                  d="M3 19c.5-3.5 3-5 6-5s5.5 1.5 6 5M16 5.8a3.5 3.5 0 0 1 0 6.4M18 14.5c1.700.8 2.7 2.3 3 4.5"
+                /></svg
+              ><span>Compartidas</span></a
+            >
+          </li>
+          <li>
+            <a href="#principal"
+              ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
+                <circle cx="16" cy="8" r="2.5" />
+                <circle cx="8" cy="16" r="2.5" /></svg
+              ><span>Ajustes</span></a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <div>
+      <main class="ruta" id="principal">
+        <h2>Próximos cobros de diciembre</h2>
+        <ol class="linea">
+          <li class="hoy">
+            <p class="fecha"><b>8</b></p>
+            <span class="estacion"></span>
+            <p>Hoy, martes</p>
+          </li>
+          <li class="prueba">
+            <p class="fecha"><b>9</b><span>mié</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Cine en Casa</span
+                ><span class="monto">$&nbsp;42.153</span
+                ><span class="sub">USD&nbsp;8,99 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg></span
+                ><span class="nota"
+                  ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M12 7.5V12l3 2" /></svg
+                  >Prueba gratis: termina mañana</span
+                >
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;34.728</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;6.598</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;827</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;42.153</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>11</b><span>vie</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Música Sin Pausa</span
+                ><span class="monto">$&nbsp;17.900</span
+                ><span class="sub">COP&nbsp;17.900 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio, impuestos incluidos</dt>
+                  <dd>$&nbsp;17.900</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;17.900</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>14</b><span>lun</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Nube Familiar</span
+                ><span class="monto">$&nbsp;14.020</span
+                ><span class="sub">USD&nbsp;2,99 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;11.550</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;2.195</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;275</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;14.020</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="">
+            <p class="fecha"><b>15</b><span>mar</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Academia de Inglés</span
+                ><span class="monto">$&nbsp;1.250.000</span
+                ><span class="sub">COP&nbsp;1.250.000 al año</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio, impuestos incluidos</dt>
+                  <dd>$&nbsp;1.250.000</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;1.250.000</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>18</b><span>vie</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Fútbol en Vivo</span
+                ><span class="monto">$&nbsp;52.128</span
+                ><span class="sub">MXN&nbsp;199 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg></span
+                ><span class="nota"
+                  ><svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19V5M6 11l6-6 6 6" /></svg
+                  >Subió de MXN&nbsp;169 a MXN&nbsp;199</span
+                >
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;42.946</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;8.160</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;1.022</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;52.128</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>21</b><span>lun</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Diario del Sur</span
+                ><span class="monto">$&nbsp;26.915</span
+                ><span class="sub">ARS&nbsp;9.500 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;22.174</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;4.213</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;528</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;26.915</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i><i></i><i></i><i></i><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>27</b><span>dom</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Juegos en Línea</span
+                ><span class="monto">$&nbsp;30.304</span
+                ><span class="sub">BRL&nbsp;34,90 al mes</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;24.966</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;4.744</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;594</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;30.304</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i><i></i></span>
+          </li>
+          <li class="">
+            <p class="fecha"><b>30</b><span>mié</span></p>
+            <span class="estacion"></span>
+            <details>
+              <summary>
+                <span class="nombre">Taller de Dibujo</span
+                ><span class="monto">$&nbsp;125.996</span
+                ><span class="sub">CLP&nbsp;24.990 cada 3 meses</span
+                ><span class="ver"
+                  >Desglose<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 10 5 5 5-5" /></svg
+                ></span>
+              </summary>
+              <dl class="desglose">
+                <div>
+                  <dt>Precio convertido</dt>
+                  <dd>$&nbsp;103.803</dd>
+                </div>
+                <div>
+                  <dt>IVA (19&nbsp;%)</dt>
+                  <dd>$&nbsp;19.722</dd>
+                </div>
+                <div>
+                  <dt>Comisión de la tarjeta (2&nbsp;%)</dt>
+                  <dd>$&nbsp;2.471</dd>
+                </div>
+                <div class="suma">
+                  <dt>Costo real</dt>
+                  <dd>$&nbsp;125.996</dd>
+                </div>
+              </dl>
+            </details>
+          </li>
+          <li class="hueco" aria-hidden="true">
+            <span class="vacios"><i></i></span>
+          </li>
+          <li class="final">
+            <p class="fecha"><b>31</b><span>jue</span></p>
+            <span class="estacion"></span>
+            <div class="termina">
+              <span class="nombre">Fin de mes</span
+              ><span class="monto">$&nbsp;1.559.416</span
+              ><span class="sub">Suma de los 8 cobros</span>
+            </div>
+          </li>
+        </ol>
+      </main>
+      <p class="pie">
+        Datos y tasas de ejemplo. 1&nbsp;USD = 3.863&nbsp;COP, tasa del 8 de diciembre.
+      </p>
+    </div>
+  </body>
+</html>

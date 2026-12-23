@@ -1,0 +1,102 @@
+@font-face {
+  font-family: 'Overpass';
+  src: url('./fuentes/overpass-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --color-fondo: #f7f9f9;
+  --color-tinta: #16242b;
+  --color-suave: #4d5f68;
+  --color-raya: #d5dddf;
+  --color-linea: #de5f0b;
+  --color-panel: #f2822e;
+  --color-sobre-panel: #1d1206;
+  --color-boton: #1d1206;
+  --color-sobre-boton: #ffffff;
+  --color-foco: #0b5c86;
+  --color-seleccion: #16242b;
+  --color-sobre-seleccion: #ffffff;
+
+  --fuente: 'Overpass', sans-serif;
+
+  --texto-nav: 0.75rem;
+  --texto-menor: 0.875rem;
+  --texto-apoyo: 0.9375rem;
+  --texto-base: 1rem;
+  --texto-explica: 1.0625rem;
+  --texto-marca: 1.125rem;
+  --texto-dia: 1.375rem;
+  --texto-total: 1.25rem;
+  --texto-nombre: 1rem;
+  --texto-monto: 1.125rem;
+  --texto-titular: 2.125rem;
+
+  --peso-normal: 400;
+  --peso-medio: 600;
+  --peso-monto: 700;
+  --peso-fuerte: 800;
+
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+
+  --margen-pagina: 1rem;
+  --alto-tactil: 2.75rem;
+  --alto-boton: 3rem;
+  --alto-fila: 4rem;
+
+  --radio-boton: 1.5rem;
+  --radio-estacion: 50%;
+  --radio-marca: 0.125rem;
+
+  --linea-ancho: 0.75rem;
+  --linea-dia-vacio: 1rem;
+  --estacion-tamano: 1.5rem;
+  --estacion-borde: 0.25rem;
+  --raya-ancho: 1px;
+  --foco-ancho: 3px;
+
+  --duracion: 180ms;
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --texto-nav: 1rem;
+    --texto-nombre: 1.1875rem;
+    --texto-monto: 1.25rem;
+    --texto-titular: 2.75rem;
+    --margen-pagina: 3rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fondo: #10191e;
+    --color-tinta: #e8eef0;
+    --color-suave: #a4b5bc;
+    --color-raya: #2b3a42;
+    --color-linea: #f28a3c;
+    --color-panel: #43230d;
+    --color-sobre-panel: #ffe6d3;
+    --color-boton: #ffe6d3;
+    --color-sobre-boton: #43230d;
+    --color-foco: #8fd0f5;
+    --color-seleccion: #e8eef0;
+    --color-sobre-seleccion: #10191e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion: 0ms;
+  }
+}

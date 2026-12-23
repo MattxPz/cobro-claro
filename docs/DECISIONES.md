@@ -199,3 +199,17 @@ moneda suman cero.
 
 El motor devuelve nombre, servicio e importe exacto; la web solo da formato. Así los textos
 visibles siguen en un solo archivo.
+
+## Identidad «La línea»
+
+Responde qué, cuándo y cuánto en la primera frase, y deja ver los días entre un cobro y otro. Se
+descartaron un calendario, que abreviaba los montos en el teléfono, y una tabla, más densa.
+
+## Overpass guardada en el proyecto
+
+Tiene licencia SIL OFL, cifras tabulares y los signos del español. Es un solo archivo variable de
+39 KB, útil con mala conexión.
+
+## `tokens.css` es la única fuente de valores visuales
+
+La web y la pantalla de referencia usan el mismo archivo, así no se separan con el tiempo.
