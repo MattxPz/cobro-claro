@@ -21,6 +21,7 @@
   --color-seleccion: #16242b;
   --color-sobre-seleccion: #ffffff;
 
+  --color-barra-sistema: #f7f9f9;
   --color-velo: rgb(16 25 30 / 60%);
 
   --fuente: 'Overpass', sans-serif;
@@ -119,6 +120,12 @@
   --color-foco: #8fd0f5;
   --color-seleccion: #e8eef0;
   --color-sobre-seleccion: #10191e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-barra-sistema: #10191e;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -6,9 +6,9 @@
   import TasaMoneda from '../componentes/TasaMoneda.svelte';
   import { escribirCopia } from '../datos/formato';
   import type { Preferencias, Tema } from '../datos/tipos';
-  import { descargar } from '../descarga';
   import { estado } from '../estado.svelte';
   import { COMISION_TARJETA } from '../paises';
+  import { esAndroid, guardarArchivo } from '../plataforma';
   import { enlaces, ir } from '../ruta.svelte';
   import { textos } from '../textos';
 
@@ -29,13 +29,19 @@
     }
   }
 
-  function exportar() {
-    descargar(
-      escribirCopia(estado.datos, new Date()),
-      `${t.archivo}-${estado.hoy}.json`,
-      'application/json',
-    );
-    estado.anunciar(t.exportada);
+  async function exportar() {
+    try {
+      const guardado = await guardarArchivo(
+        escribirCopia(estado.datos, new Date()),
+        `${t.archivo}-${estado.hoy}.json`,
+        'application/json',
+      );
+      if (guardado) {
+        estado.anunciar(t.exportada);
+      }
+    } catch (causa) {
+      estado.fallar(causa);
+    }
   }
 </script>
 
@@ -103,8 +109,12 @@
 
   <section>
     <h2>{t.avisos}</h2>
-    <p class="explica">{t.avisosAyuda}</p>
-    <a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a>
+    <p class="explica">{esAndroid ? t.avisosTelefonoAyuda : t.avisosAyuda}</p>
+    {#if esAndroid}
+      <a class="accion" href={enlaces.avisos}>{textos.avisosTelefono.configurar}</a>
+    {:else}
+      <a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a>
+    {/if}
   </section>
 
   <section>

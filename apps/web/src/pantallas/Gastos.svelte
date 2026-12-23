@@ -130,41 +130,52 @@
     margin-top: 1rem;
   }
   .grande {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 1rem;
     align-items: baseline;
     padding: 0.75rem 0;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .grande dt,
+  .categoria .nombre,
+  .fila .nombre {
+    flex: 1 1 5.5em;
+  }
+  .fila .sub:not(.estado) {
+    flex: 1 1 max(6em, calc(100% - 7em));
   }
   .grande dd {
+    max-width: 100%;
+    margin-left: auto;
     display: grid;
     justify-items: end;
   }
   .grande .ayuda {
-    grid-column: 1/-1;
+    margin-left: 0;
     justify-items: start;
     max-width: 46ch;
+    flex: 1 1 100%;
   }
   .grande .monto {
     font-size: var(--texto-dia);
     font-weight: var(--peso-fuerte);
   }
   .categoria {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.15rem 1rem;
     align-items: center;
     padding: 0.6rem 0;
+    display: flex;
+    flex-wrap: wrap;
   }
   .parte {
     font-weight: var(--peso-normal);
     margin-left: 0.35rem;
   }
   .barra {
-    grid-column: 1/-1;
     display: block;
     height: 0.5rem;
     background: var(--color-raya);
+    flex: 1 1 100%;
   }
   .barra span {
     display: block;
@@ -173,12 +184,12 @@
     background: var(--color-tinta);
   }
   .fila {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 1rem;
     padding: 0.75rem 0;
     min-height: var(--alto-fila);
     text-decoration: none;
+    display: flex;
+    flex-wrap: wrap;
   }
   .fila:hover .nombre {
     text-decoration: underline;
@@ -186,5 +197,6 @@
   }
   .estado {
     text-align: right;
+    margin-left: auto;
   }
 </style>

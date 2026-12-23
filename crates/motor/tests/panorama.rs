@@ -2,11 +2,11 @@ mod comun;
 
 use comun::{fecha, precio, suscripcion};
 use motor::{
-    BaseCargo, Cargo, Ciclo, ClaseCargo, Contexto, Division, ErrorMotor, Estado, Moneda,
-    Participante, Reparto, ResultadoCosto, SuscripcionConCargos, Tasa, agenda,
-    cambiar_primer_cobro, cambiar_ritmo, cobros_para_calendario, dividir_pendientes, importe,
-    leer_decimal, leer_monto, poner_al_dia, precio_actual, proximo_dia, registrar_cambio_de_precio,
-    resumen_de_gastos, validar_suscripciones,
+    BaseCargo, Cargo, Ciclo, ClaseCargo, Contexto, Division, ErrorMotor, Estado,
+    MAX_AVISOS_PROGRAMADOS, Moneda, Participante, Reparto, ResultadoCosto, SuscripcionConCargos,
+    Tasa, agenda, avisos_programados, cambiar_primer_cobro, cambiar_ritmo, cobros_para_calendario,
+    dividir_pendientes, importe, leer_decimal, leer_monto, poner_al_dia, precio_actual,
+    proximo_dia, registrar_cambio_de_precio, resumen_de_gastos, validar_suscripciones,
 };
 use proptest::prelude::*;
 
@@ -219,6 +219,59 @@ fn el_calendario_cubre_12_meses_con_identificadores_estables() {
     assert_eq!(despues[0], antes[2]);
     let unicos: std::collections::HashSet<_> = antes.iter().map(|(id, _)| id).collect();
     assert_eq!(unicos.len(), antes.len());
+}
+
+#[test]
+fn los_avisos_programados_cubren_60_dias_con_numeros_estables() {
+    let mut s = con_cargos("a", Ciclo::Mensual, "2026-12-10");
+    s.suscripcion.empezo_como_prueba = true;
+    s.suscripcion =
+        registrar_cambio_de_precio(&s.suscripcion, precio("2027-01-01", 1_500, Moneda::USD))
+            .unwrap();
+    let lista = [s];
+    let avisos = avisos_programados(&lista, &contexto("2026-12-08"), 60, &[2, 0, 2]).unwrap();
+    let resumen: Vec<_> = avisos
+        .iter()
+        .map(|a| {
+            (
+                a.fecha_aviso.to_string(),
+                a.dias_anticipacion,
+                a.cobro.fin_de_prueba,
+                a.subio_desde.is_some(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        resumen,
+        [
+            ("2026-12-08".to_owned(), 2, true, false),
+            ("2026-12-10".to_owned(), 0, true, false),
+            ("2027-01-08".to_owned(), 2, false, true),
+            ("2027-01-10".to_owned(), 0, false, true),
+        ],
+    );
+    let despues = avisos_programados(&lista, &contexto("2026-12-09"), 60, &[2, 0]).unwrap();
+    assert_eq!(despues[0].numero, avisos[1].numero);
+    assert_eq!(despues.len(), 3);
+    assert!(
+        avisos_programados(&lista, &contexto("2026-12-08"), 60, &[])
+            .unwrap()
+            .is_empty()
+    );
+    assert!(avisos_programados(&lista, &contexto("2026-12-08"), 60, &[366]).is_err());
+}
+
+#[test]
+fn los_avisos_programados_tienen_tope_y_no_repiten_numero() {
+    let lista: Vec<_> = (0..60)
+        .map(|n| con_cargos(&n.to_string(), Ciclo::Semanal, "2026-12-01"))
+        .collect();
+    let avisos = avisos_programados(&lista, &contexto("2026-12-08"), 60, &[0, 1, 3]).unwrap();
+    assert_eq!(avisos.len(), MAX_AVISOS_PROGRAMADOS);
+    let numeros: std::collections::HashSet<_> = avisos.iter().map(|a| a.numero).collect();
+    assert_eq!(numeros.len(), avisos.len());
+    assert!(numeros.iter().all(|n| (1..=0x7fff_ffff).contains(n)));
+    assert!(avisos.is_sorted_by_key(|a| a.fecha_aviso));
 }
 
 #[test]

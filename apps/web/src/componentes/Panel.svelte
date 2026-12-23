@@ -82,7 +82,7 @@
       enlace: enlaces.ajustes,
       icono: 'ajustes',
       texto: textos.nav.ajustes,
-      propias: ['ajustes', 'calendario'],
+      propias: ['ajustes', 'calendario', 'avisos'],
     },
   ];
 </script>
@@ -146,6 +146,7 @@
   }
   .cabeza {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     min-height: 3.5rem;
@@ -205,6 +206,8 @@
     grid-template-columns: repeat(4, 1fr);
   }
   li a {
+    hyphens: auto;
+    text-align: center;
     display: grid;
     justify-items: center;
     align-content: center;

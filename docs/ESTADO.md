@@ -38,6 +38,12 @@
 - Avisos por calendario en `#/calendario`: archivo `.ics` con los cobros de 12 meses, costo estimado y
   alarma. El formato está en `icalendar.ts` y las fechas salen de `cobros_para_calendario`.
 - GitHub Actions: `revision.yml` revisa cada pull request y `web.yml` revisa y publica `main`.
+- App de Android con Tauri 2 en `apps/android`, sobre la misma web y el mismo motor. **Todavía no se
+  ha compilado en GitHub ni probado en un teléfono.**
+- Avisos del teléfono en `#/avisos`: días, hora, suscripciones, monto oculto y prueba. El motor da
+  los avisos de 60 días con `avisos_programados`; `avisos.ts` redacta y `android.ts` programa.
+- `android.yml` genera a mano el APK firmado para arm64. `ajustar.mjs` adapta el proyecto nativo y
+  `comprobar.mjs` revisa identificador, permisos, arquitectura y firma.
 - Comandos `dev`, `build`, `test` y `check` en la raíz.
 - README provisional, licencia MIT y archivos de configuración.
 
@@ -46,17 +52,27 @@
 - Activar GitHub Pages en el repositorio y confirmar la primera publicación. Los flujos pasan
   actionlint, pero aún no se han ejecutado en GitHub.
 - Retirar del calendario los cobros de una suscripción cancelada: hay que borrarlos a mano.
-- Notificaciones propias, que llegarán con la app de Android.
+- Crear la clave de firma, guardarla en los secretos y compilar el primer APK.
+- Probar en un teléfono: avisos con la app cerrada, tras reiniciar y sin internet; botón de volver,
+  teclado, barras, tema, texto ampliado, archivos y conservación de datos al actualizar.
 - Corregir un precio antiguo del historial: hoy solo se corrige el vigente.
 - Escribir a mano la tasa de un cobro pasado.
 - Deshacer un pago marcado por error y cambiar el nombre de una persona.
 - Confirmar en fuente oficial el IVA a servicios digitales de Bolivia y Venezuela. Mientras tanto,
   el costo se muestra sin ese impuesto y con un aviso.
 - Probar con personas, con TalkBack y en un teléfono real de gama media.
-- App de Android.
 
 ## Para la próxima sesión
 
+- El identificador `io.github.mattxpz.cobroclaro`, `useHttpsScheme` y la clave de firma no se
+  cambian: Android trataría la app como otra o perdería los datos.
+- No renombres `android.yml`: el número de versión sale de su contador de ejecuciones.
+- `tauri-plugin-notification` está fijado. Antes de subirlo, revisa que `batch` siga guardando
+  `sourceJson`: de eso depende que los avisos sobrevivan a un reinicio.
+- `apps/android/gen` se genera en GitHub y no se versiona. Si la plantilla de Tauri cambia,
+  `ajustar.mjs` se detiene y dice qué buscar.
+- `apps/android` queda fuera del workspace de Cargo para que revisar el motor no exija las
+  librerías gráficas de Tauri.
 - El service worker solo se registra en la compilación. `npm run dev` no lo usa ni aplica la política
   de contenido; para probarlos, usa `npm run build` y `npx vite preview` en `apps/web`.
 - Una fuente de tasas nueva se agrega en `dolarapi.ts` y en `origenes.ts`; una prueba los compara.

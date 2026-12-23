@@ -1,3 +1,4 @@
+import { ANTICIPACIONES_DE_AVISO } from '../avisos';
 import { paises, type EdicionCargo } from '../paises';
 import { leerTasasGuardadas } from '../tasas/almacen';
 import {
@@ -8,15 +9,32 @@ import {
   type CobroCompartido,
   type Suscripcion,
 } from '../wasm/motor_wasm';
-import type { Datos, Guardado, Preferencias, Registro } from './tipos';
+import {
+  avisosIniciales,
+  type Datos,
+  type Guardado,
+  type Preferencias,
+  type PreferenciasAvisos,
+  type Registro,
+} from './tipos';
 
-export const VERSION = 2;
+export const VERSION = 3;
 
 const FORMATO = 'cobro-claro';
 
 export type Migraciones = Partial<Record<number, (datos: unknown) => unknown>>;
 
-const MIGRACIONES: Migraciones = { 1: (datos) => datos };
+function conAvisos(datos: unknown): unknown {
+  if (!esObjeto(datos) || !esObjeto(datos['preferencias'])) {
+    return datos;
+  }
+  return {
+    ...datos,
+    preferencias: { ...datos['preferencias'], avisos: avisosIniciales() },
+  };
+}
+
+const MIGRACIONES: Migraciones = { 1: (datos) => datos, 2: conAvisos };
 
 export type MotivoCopia =
   'no_es_json' | 'no_es_copia' | 'version_nueva' | 'datos_invalidos';
@@ -62,12 +80,36 @@ function validarEdicion(valor: unknown): EdicionCargo {
   };
 }
 
+function validarAvisos(valor: unknown): PreferenciasAvisos {
+  exigir(esObjeto(valor), 'avisos');
+  const { activos, dias, hora, excluidas, mostrar_monto } = valor;
+  exigir(typeof activos === 'boolean' && typeof mostrar_monto === 'boolean', 'avisos');
+  exigir(
+    Array.isArray(dias) &&
+      dias.length > 0 &&
+      dias.every((dia) => ANTICIPACIONES_DE_AVISO.includes(dia as number)),
+    'dias',
+  );
+  exigir(typeof hora === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora), 'hora');
+  exigir(
+    Array.isArray(excluidas) && excluidas.every((id) => typeof id === 'string'),
+    'excluidas',
+  );
+  return {
+    activos,
+    dias: dias as number[],
+    hora,
+    excluidas: excluidas as string[],
+    mostrar_monto,
+  };
+}
+
 function validarPreferencias(valor: unknown): Preferencias | null {
   if (valor === null) {
     return null;
   }
   exigir(esObjeto(valor), 'preferencias');
-  const { pais, moneda, confirmado, tema, ediciones } = valor;
+  const { pais, moneda, confirmado, tema, avisos, ediciones } = valor;
   const codigo = monedas().find((conocida) => conocida.codigo === moneda)?.codigo;
   exigir(
     paises.some((conocido) => conocido.codigo === pais),
@@ -82,6 +124,7 @@ function validarPreferencias(valor: unknown): Preferencias | null {
     moneda: codigo,
     confirmado,
     tema,
+    avisos: validarAvisos(avisos),
     ediciones: Object.fromEntries(
       Object.entries(ediciones).map(([codigoPais, cambios]) => {
         exigir(esObjeto(cambios), 'ediciones');

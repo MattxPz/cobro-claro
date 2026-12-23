@@ -2,6 +2,7 @@
   import Linea from '../componentes/Linea.svelte';
   import NotaTasas from '../componentes/NotaTasas.svelte';
   import { estado } from '../estado.svelte';
+  import { esAndroid } from '../plataforma';
   import { enlaces } from '../ruta.svelte';
   import { textos } from '../textos';
   import { agenda } from '../wasm/motor_wasm';
@@ -26,7 +27,13 @@
         {textos.inicio.verMes(estado.formatos.mes(siguiente.fin))}
       </button>
     {/if}
-    <p><a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a></p>
+    <p>
+      {#if esAndroid}
+        <a class="accion" href={enlaces.avisos}>{textos.avisosTelefono.configurar}</a>
+      {:else}
+        <a class="accion" href={enlaces.calendario}>{textos.calendario.abrir}</a>
+      {/if}
+    </p>
     <NotaTasas />
   </div>
 {/if}

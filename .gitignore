@@ -5,6 +5,7 @@ build/
 coverage/
 apps/web/test-results/
 apps/web/src/wasm/
+apps/android/gen/
 
 .env
 .env.*

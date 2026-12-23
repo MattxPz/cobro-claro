@@ -24,6 +24,8 @@ Otros comandos: `npm run build`, `npm run test` y `npm run check`.
 La web se puede instalar y funciona sin internet después de la primera visita. Se publica en GitHub
 Pages desde `main` cuando pasa la revisión.
 
+Hay una app de Android en desarrollo en `apps/android`. Su APK se compila a mano desde GitHub Actions.
+
 ## Privacidad
 
 No hay analítica ni rastreadores. La app solo se conecta a [DolarApi](https://dolarapi.com) para

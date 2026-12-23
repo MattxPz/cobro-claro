@@ -1,3 +1,5 @@
+import { esAndroid } from './plataforma';
+
 export const actualizacion = $state({ disponible: false });
 
 let pedida = false;
@@ -9,7 +11,7 @@ function avisar(trabajador: ServiceWorker | null): void {
 }
 
 export async function registrar(): Promise<void> {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) {
+  if (esAndroid || !import.meta.env.PROD || !('serviceWorker' in navigator)) {
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {

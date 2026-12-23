@@ -1,19 +1,22 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use crate::calculo::{
-    cobros_de, equivalente_mensual, precio_vigente, proximo_cobro, sumar, ultimo_cobro_hasta,
-    validar, validar_lista,
+    MAX_DIAS_ANTICIPACION, cobros_de, equivalente_mensual, precio_vigente, proximo_cobro, sumar,
+    ultimo_cobro_hasta, validar, validar_lista,
 };
 use crate::compartido::{dividir_cobro, validar_reparto};
 use crate::costo::{MAX_DIAS_TASA_RECIENTE, costo_real, entero, validar_tasas};
 use crate::{
-    Cobro, CobroConCosto, CobroDeCalendario, CobroSinDividir, Contexto, Decimal, DiaDeCobros,
-    DivisionPendiente, ErrorMotor, Estado, Fecha, GastoCategoria, GastoSuscripcion, MesDeCobros,
-    Moneda, PrecioVigente, ResultadoCosto, ResumenGastos, SolicitudCosto, Suscripcion,
+    AvisoProgramado, Cobro, CobroConCosto, CobroDeCalendario, CobroSinDividir, Contexto, Decimal,
+    DiaDeCobros, DivisionPendiente, ErrorMotor, Estado, Fecha, GastoCategoria, GastoSuscripcion,
+    MesDeCobros, Moneda, PrecioVigente, ResultadoCosto, ResumenGastos, SolicitudCosto, Suscripcion,
     SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado,
 };
 
+pub const MAX_AVISOS_PROGRAMADOS: usize = 400;
+
 const DECIMALES_REPARTO: u8 = 1;
+const NUMERO_MAXIMO: u32 = 0x7fff_ffff;
 
 fn tasas_para(cobro: &Cobro, contexto: &Contexto) -> Vec<Tasa> {
     let mut tasas = cobro.tasas.clone();
@@ -226,18 +229,13 @@ pub fn proximo_dia(
     Ok(dias_de_cobros(suscripciones, contexto, fecha, fecha, contexto.hoy)?.pop())
 }
 
-pub fn cobros_para_calendario(
+fn cobros_identificados(
     suscripciones: &[SuscripcionConCargos],
     contexto: &Contexto,
-    meses: u32,
+    hasta: Fecha,
 ) -> Result<Vec<CobroDeCalendario>, ErrorMotor> {
     validar_todas(suscripciones)?;
     let inicio = contexto.hoy.inicio_de_mes();
-    let hasta = contexto
-        .hoy
-        .sumar_meses(meses.into())
-        .and_then(|fecha| fecha.sumar_dias(-1))
-        .ok_or(ErrorMotor::FechaFueraDeRango)?;
     let mut eventos = Vec::new();
     for con_cargos in vigentes(suscripciones) {
         let mut por_mes: BTreeMap<(i16, i8), u32> = BTreeMap::new();
@@ -258,6 +256,88 @@ pub fn cobros_para_calendario(
         (a.cobro.fecha, &a.cobro.suscripcion_id).cmp(&(b.cobro.fecha, &b.cobro.suscripcion_id))
     });
     Ok(eventos)
+}
+
+pub fn cobros_para_calendario(
+    suscripciones: &[SuscripcionConCargos],
+    contexto: &Contexto,
+    meses: u32,
+) -> Result<Vec<CobroDeCalendario>, ErrorMotor> {
+    let hasta = contexto
+        .hoy
+        .sumar_meses(meses.into())
+        .and_then(|fecha| fecha.sumar_dias(-1))
+        .ok_or(ErrorMotor::FechaFueraDeRango)?;
+    cobros_identificados(suscripciones, contexto, hasta)
+}
+
+fn numero_estable(identificador: &str) -> u32 {
+    let huella = identificador
+        .bytes()
+        .fold(2_166_136_261_u32, |huella, byte| {
+            (huella ^ u32::from(byte)).wrapping_mul(16_777_619)
+        });
+    (huella & NUMERO_MAXIMO).max(1)
+}
+
+pub fn avisos_programados(
+    suscripciones: &[SuscripcionConCargos],
+    contexto: &Contexto,
+    dias: u32,
+    dias_anticipacion: &[u32],
+) -> Result<Vec<AvisoProgramado>, ErrorMotor> {
+    if let Some(&dias) = dias_anticipacion
+        .iter()
+        .find(|&&dias| dias > MAX_DIAS_ANTICIPACION)
+    {
+        return Err(ErrorMotor::AnticipacionInvalida { dias });
+    }
+    let anticipaciones: BTreeSet<u32> = dias_anticipacion.iter().copied().collect();
+    let Some(&mayor) = anticipaciones.last() else {
+        return Ok(Vec::new());
+    };
+    let sumar =
+        |fecha: Fecha, dias: i64| fecha.sumar_dias(dias).ok_or(ErrorMotor::FechaFueraDeRango);
+    let limite = sumar(contexto.hoy, dias.into())?;
+    let cobros = cobros_identificados(suscripciones, contexto, sumar(limite, mayor.into())?)?;
+    let por_id: HashMap<&str, &Suscripcion> = suscripciones
+        .iter()
+        .map(|con_cargos| (con_cargos.suscripcion.id.as_str(), &con_cargos.suscripcion))
+        .collect();
+    let mut avisos = Vec::new();
+    for evento in cobros {
+        let subio_desde = match por_id.get(evento.cobro.suscripcion_id.as_str()) {
+            Some(suscripcion) => subida(suscripcion, &evento.cobro)?,
+            None => None,
+        };
+        for &anticipacion in &anticipaciones {
+            let fecha_aviso = sumar(evento.cobro.fecha, -i64::from(anticipacion))?;
+            if fecha_aviso < contexto.hoy || fecha_aviso > limite {
+                continue;
+            }
+            avisos.push(AvisoProgramado {
+                numero: 0,
+                identificador: format!("{}-{anticipacion}", evento.identificador),
+                fecha_aviso,
+                dias_anticipacion: anticipacion,
+                cobro: evento.cobro.clone(),
+                resultado: evento.resultado.clone(),
+                subio_desde,
+            });
+        }
+    }
+    avisos
+        .sort_by(|a, b| (a.fecha_aviso, &a.identificador).cmp(&(b.fecha_aviso, &b.identificador)));
+    avisos.truncate(MAX_AVISOS_PROGRAMADOS);
+    let mut usados = HashSet::new();
+    for aviso in &mut avisos {
+        let mut numero = numero_estable(&aviso.identificador);
+        while !usados.insert(numero) {
+            numero = numero % NUMERO_MAXIMO + 1;
+        }
+        aviso.numero = numero;
+    }
+    Ok(avisos)
 }
 
 pub fn proximo_con_costo(

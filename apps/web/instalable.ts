@@ -8,6 +8,14 @@ import { textos } from './src/textos.ts';
 const COLOR_PANEL = '#f2822e';
 const COLOR_FONDO = '#f7f9f9';
 
+const paraAndroid = process.env['TAURI_ENV_PLATFORM'] === 'android';
+
+const conexiones = [
+  "'self'",
+  ...(paraAndroid ? ['ipc:', 'http://ipc.localhost'] : []),
+  ...ORIGENES_DE_TASAS,
+];
+
 const politica = [
   "default-src 'none'",
   "script-src 'self' 'wasm-unsafe-eval'",
@@ -16,7 +24,7 @@ const politica = [
   "font-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",
-  `connect-src 'self' ${ORIGENES_DE_TASAS.join(' ')}`,
+  `connect-src ${conexiones.join(' ')}`,
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
@@ -71,13 +79,20 @@ export function instalable(): Plugin {
         attrs: { 'http-equiv': 'Content-Security-Policy', content: politica },
         injectTo: 'head-prepend',
       },
-      {
-        tag: 'link',
-        attrs: { rel: 'manifest', href: './manifest.webmanifest' },
-        injectTo: 'head',
-      },
+      ...(paraAndroid
+        ? []
+        : [
+            {
+              tag: 'link',
+              attrs: { rel: 'manifest', href: './manifest.webmanifest' },
+              injectTo: 'head' as const,
+            },
+          ]),
     ],
     generateBundle() {
+      if (paraAndroid) {
+        return;
+      }
       this.emitFile({
         type: 'asset',
         fileName: 'manifest.webmanifest',
@@ -85,6 +100,9 @@ export function instalable(): Plugin {
       });
     },
     closeBundle() {
+      if (paraAndroid) {
+        return;
+      }
       const archivos = listar(salida);
       const codigo = readFileSync(plantilla, 'utf8');
       const huella = createHash('sha256').update(codigo);

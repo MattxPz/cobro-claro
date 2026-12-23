@@ -207,20 +207,20 @@
     border-bottom: var(--raya-ancho) solid var(--color-raya);
   }
   summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 0.5rem;
     padding: 0.75rem 0;
     min-height: var(--alto-fila);
+    display: flex;
+    flex-wrap: wrap;
+  }
+  summary .nombre,
+  .termina .nombre {
+    flex: 1 1 5.5em;
   }
   summary .sub {
-    grid-column: 1/-1;
-    grid-row: 2;
-    padding-right: 5.75rem;
+    flex: 1 1 max(6em, calc(100% - 7em));
   }
   .ver {
-    grid-column: 2;
-    grid-row: 2;
     align-self: end;
     justify-self: end;
     white-space: nowrap;
@@ -229,26 +229,27 @@
     gap: 0.15rem;
     color: var(--color-suave);
     font-size: var(--texto-menor);
+    margin-left: auto;
   }
   .nota {
-    grid-column: 1/-1;
     margin-top: 0.25rem;
+    flex: 1 1 100%;
   }
   .dentro {
     padding-bottom: 0.5rem;
   }
   .termina {
     padding: 0.75rem 0 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
   }
   .termina .monto {
     font-size: var(--texto-total);
     font-weight: var(--peso-fuerte);
   }
   .termina .sub {
-    grid-column: 1/-1;
+    flex: 1 1 100%;
   }
   @media (min-width: 60rem) {
     .linea > li {
@@ -259,6 +260,7 @@
       left: 4.625rem;
     }
     summary {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) 14rem minmax(9rem, auto);
     }
     summary > :global(:nth-child(2)) {

@@ -621,3 +621,21 @@ pub struct CobroDeCalendario {
     pub cobro: Cobro,
     pub resultado: ResultadoCosto,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    feature = "typescript",
+    derive(tsify::Tsify),
+    tsify(large_number_types_as_bigints)
+)]
+pub struct AvisoProgramado {
+    pub numero: u32,
+    pub identificador: String,
+    pub fecha_aviso: Fecha,
+    pub dias_anticipacion: u32,
+    pub cobro: Cobro,
+    pub resultado: ResultadoCosto,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub subio_desde: Option<PrecioVigente>,
+}

@@ -2,11 +2,11 @@
   import Campo from '../componentes/Campo.svelte';
   import Icono from '../componentes/Icono.svelte';
   import NotaTasas from '../componentes/NotaTasas.svelte';
-  import { descargar } from '../descarga';
   import { mensajeDe } from '../errores';
   import { estado } from '../estado.svelte';
   import { cicloDe, enumerar, textoCiclo } from '../formatos';
   import { crearCalendario, type Anticipacion, type Evento } from '../icalendar';
+  import { guardarArchivo } from '../plataforma';
   import { enlaces } from '../ruta.svelte';
   import { textos } from '../textos';
   import { cobros_para_calendario, type CobroDeCalendario } from '../wasm/motor_wasm';
@@ -55,7 +55,7 @@
     ];
   }
 
-  function exportar(envio: SubmitEvent) {
+  async function exportar(envio: SubmitEvent) {
     envio.preventDefault();
     error = '';
     if (elegidas.length === 0) {
@@ -70,7 +70,7 @@
         error = t.sinCobros;
         return;
       }
-      descargar(
+      const guardado = await guardarArchivo(
         crearCalendario(eventos, {
           nombre: textos.titulo,
           anticipacion,
@@ -79,7 +79,9 @@
         `${t.archivo}-${estado.hoy}.ics`,
         'text/calendar;charset=utf-8',
       );
-      estado.anunciar(t.descargado(eventos.length));
+      if (guardado) {
+        estado.anunciar(t.descargado(eventos.length));
+      }
     } catch (causa) {
       error = mensajeDe(causa);
     }

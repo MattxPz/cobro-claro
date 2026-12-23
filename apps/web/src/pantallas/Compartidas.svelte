@@ -306,14 +306,17 @@
     margin: 0.75rem 0 1.25rem;
     max-width: 60ch;
   }
+  .deuda .nombre {
+    flex: 1 1 5.5em;
+  }
   .deuda {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0 1rem;
     padding: 0.75rem 0 0.25rem;
   }
   .deuda .sub,
   .deuda .acciones {
-    grid-column: 1/-1;
+    flex: 1 1 100%;
   }
 </style>

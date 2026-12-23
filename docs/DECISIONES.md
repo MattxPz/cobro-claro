@@ -332,3 +332,52 @@ pruebas. Cada trabajo tiene solo los permisos que usa.
 - `actions/upload-pages-artifact` 5.0.1
 - `actions/deploy-pages` 5.0.1
 - `Swatinem/rust-cache` 2.9.3
+
+## Plugin oficial de notificaciones, y no el de la comunidad
+
+Se leyó el código de `tauri-plugin-notification` 2.8.1 y de `tauri-plugin-notifications` 0.4.6. El
+segundo parte del primero y guarda mejor lo programado, pero:
+
+- Su `build.gradle.kts` incluye Firebase siempre, aunque el README diga que solo con una opción.
+- Declara exportado el receptor que publica los avisos, así que otra app podría llamarlo.
+- Tiene una fracción del uso y un solo mantenedor.
+
+## Los avisos se envían con `batch`
+
+`sendNotification`, la vía documentada del plugin oficial, no guarda lo programado y se pierde al
+reiniciar. La orden `batch` sí lo guarda si recibe `sourceJson`. No está en la documentación, por
+eso la versión del plugin está fijada y una prueba lo comprueba.
+
+## Todo se reprograma al abrir la app
+
+Si Android detiene la app a la fuerza, borra las alarmas pero no la lista guardada. Después de la
+primera vez solo se cambia lo distinto. Un aviso con menos de una hora de retraso se respeta.
+
+## El monto no se escribe en el aviso
+
+Android puede mostrar el texto completo en la pantalla bloqueada aunque el aviso sea privado, y el
+plugin no permite una versión pública aparte. Por eso el monto solo aparece si la persona lo activa.
+
+## Sin alarmas exactas
+
+No se pide el permiso, así que desde Android 12 el sistema puede mover el aviso unos minutos. En
+versiones anteriores el plugin usa alarmas exactas, que allí no requieren permiso.
+
+## Tope de 400 avisos
+
+Android limita a 500 las alarmas por app. Se programan los más próximos.
+
+## Sin copia automática de Android
+
+`allowBackup` está desactivado: la app dice que los datos se quedan en el dispositivo. Para cambiar
+de teléfono se usa la copia de seguridad propia.
+
+## Cuatro permisos
+
+Internet para las tasas, notificaciones, arranque para restaurar los avisos y mantener despierto el
+teléfono mientras se publica uno. `comprobar.mjs` detiene la compilación si aparece otro.
+
+## Proyecto nativo generado y ajustado con un script
+
+No hay código Kotlin propio. El script agrega la firma, los iconos, el color de arranque y las reglas
+que impiden que la optimización rompa el plugin de avisos.

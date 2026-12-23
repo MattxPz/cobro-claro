@@ -1,6 +1,7 @@
 import { crearAlmacenIndexedDb } from './datos/indexeddb';
 import { ErrorCopia, interpretar, VERSION } from './datos/formato';
 import {
+  avisosIniciales,
   datosVacios,
   type Almacen,
   type Datos,
@@ -51,6 +52,7 @@ export class Estado {
       moneda: paisProbable().moneda,
       confirmado: false,
       tema: 'sistema',
+      avisos: avisosIniciales(),
       ediciones: {},
     },
   );

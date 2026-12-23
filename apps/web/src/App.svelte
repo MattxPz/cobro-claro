@@ -5,6 +5,7 @@
   import { estado } from './estado.svelte';
   import Agregar from './pantallas/Formulario.svelte';
   import Ajustes from './pantallas/Ajustes.svelte';
+  import AvisosTelefono from './pantallas/AvisosTelefono.svelte';
   import Calendario from './pantallas/Calendario.svelte';
   import Compartidas from './pantallas/Compartidas.svelte';
   import Compartir from './pantallas/Compartir.svelte';
@@ -14,6 +15,8 @@
   import Inicio from './pantallas/Inicio.svelte';
   import PrimerUso from './pantallas/PrimerUso.svelte';
   import SinPagina from './pantallas/SinPagina.svelte';
+  import { esAndroid } from './plataforma';
+  import { deseadas, programacion, programar } from './programacion.svelte';
   import { navegacion } from './ruta.svelte';
   import { textos } from './textos';
 
@@ -41,6 +44,15 @@
   $effect(() => {
     document.documentElement.dataset['tema'] =
       estado.datos.preferencias?.tema ?? 'sistema';
+  });
+
+  $effect(() => {
+    if (!esAndroid || !motorListo || estado.fase !== 'listo' || estado.consultando) {
+      return;
+    }
+    const notificaciones = programacion.pulso >= 0 ? deseadas() : null;
+    const espera = setTimeout(() => void programar(notificaciones), 400);
+    return () => clearTimeout(espera);
   });
 
   $effect(() => {
@@ -100,7 +112,9 @@
             <Gastos />
           {:else if ruta.pantalla === 'compartidas'}
             <Compartidas />
-          {:else if ruta.pantalla === 'calendario'}
+          {:else if ruta.pantalla === 'avisos' && esAndroid}
+            <AvisosTelefono />
+          {:else if ruta.pantalla === 'calendario' || ruta.pantalla === 'avisos'}
             <Calendario />
           {:else if ruta.pantalla === 'ajustes'}
             <Ajustes />

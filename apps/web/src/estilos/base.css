@@ -6,6 +6,7 @@ html {
 }
 body {
   margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: var(--color-fondo);
   color: var(--color-tinta);
   font-family: var(--fuente);
@@ -13,6 +14,14 @@ body {
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+body::before {
+  content: '';
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--color-barra-sistema);
 }
 h1,
 h2,
@@ -85,10 +94,11 @@ main:focus {
   padding: 0.75rem;
 }
 .monto {
-  white-space: nowrap;
   text-align: right;
   font-weight: var(--peso-monto);
   font-size: var(--texto-monto);
+  max-width: 100%;
+  margin-left: auto;
 }
 .entero {
   white-space: nowrap;
@@ -131,6 +141,11 @@ main:focus {
 .boton:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+.accion,
+.boton,
+.marca {
+  overflow-wrap: break-word;
 }
 .accion {
   display: inline-flex;
@@ -192,11 +207,26 @@ main:focus {
   border-bottom: var(--raya-ancho) solid var(--color-raya);
 }
 .dato {
-  display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.25rem 1rem;
   padding: 0.6rem 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+.dato > :first-child {
+  flex: 1 1 6em;
+}
+.dato > :last-child {
+  margin-left: auto;
+  max-width: 100%;
+}
+.pareja > :first-child {
+  flex: 1 1 9em;
+}
+.pareja > :last-child {
+  flex: 0 1 7rem;
+  min-width: 5.5em;
 }
 .dato dd,
 .dato .valor {
@@ -208,10 +238,10 @@ main:focus {
   margin-top: 1.25rem;
 }
 .pareja {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 7rem;
   gap: 0.75rem;
   align-items: start;
+  display: flex;
+  flex-wrap: wrap;
 }
 .campo {
   display: grid;
@@ -308,5 +338,11 @@ details[open] > summary .gira {
   .pantalla {
     padding-top: 2rem;
     padding-bottom: 4rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .monto {
+    white-space: nowrap;
   }
 }

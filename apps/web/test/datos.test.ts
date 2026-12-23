@@ -8,7 +8,7 @@ import {
   migrar,
   VERSION,
 } from '../src/datos/formato';
-import type { Datos } from '../src/datos/tipos';
+import { avisosIniciales, type Datos } from '../src/datos/tipos';
 import { crearFormatos } from '../src/formatos';
 import { paises, type Pais } from '../src/paises';
 import { interpretarRuta } from '../src/ruta.svelte';
@@ -21,6 +21,13 @@ const datos: Datos = {
     moneda: 'COP',
     confirmado: true,
     tema: 'oscuro',
+    avisos: {
+      activos: true,
+      dias: [1, 7],
+      hora: '08:30',
+      excluidas: ['a'],
+      mostrar_monto: true,
+    },
     ediciones: { CO: { iva: { porcentaje: '19.5' } } },
   },
   registros: [
@@ -85,6 +92,7 @@ describe('copia de seguridad', () => {
     ['"2026-01-10"', '"2026-02-31"'],
     ['https://example.com/', 'javascript:alert(1)'],
     ['"COP"', '"XYZ"'],
+    ['"08:30"', '"25:00"'],
     ['"19.5"', '"diecinueve"'],
     ['"tasas": null', '"tasas": "{\\"COP\\":{\\"manual\\":{}}}"'],
     ['"compartidos": []', '"compartidos": [{}]'],
@@ -108,7 +116,13 @@ describe('versiones', () => {
 
   test('lee lo que guarda la versión actual', () => {
     expect(interpretar({ version: VERSION, datos })).toEqual(datos);
-    expect(interpretar({ version: 1, datos })).toEqual(datos);
+    const { avisos: _avisos, ...antes } = datos.preferencias ?? {};
+    expect(interpretar({ version: 1, datos: { ...datos, preferencias: antes } })).toEqual(
+      {
+        ...datos,
+        preferencias: { ...datos.preferencias, avisos: avisosIniciales() },
+      },
+    );
   });
 });
 

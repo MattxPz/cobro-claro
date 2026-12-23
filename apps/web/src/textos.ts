@@ -294,6 +294,71 @@ export const textos = {
     desdeAyuda: 'Los cobros anteriores a esta fecha no cambian.',
     dejar: 'Para dejar de compartir, quita a las demás personas y guarda.',
   },
+  avisosTelefono: {
+    titulo: 'Avisos',
+    explica:
+      'El teléfono te avisa antes de cada cobro, aunque la app esté cerrada o sin internet.',
+    activar: 'Activar avisos',
+    desactivar: 'Desactivar avisos',
+    probar: 'Enviar una prueba',
+    pruebaEnviada: 'Prueba enviada. Mira la barra de notificaciones.',
+    pruebaTitulo: 'Los avisos funcionan',
+    pruebaCuerpo: 'Así te avisaremos antes de cada cobro.',
+    comoPermitir:
+      'El teléfono no permite los avisos. Para activarlos, abre los ajustes del teléfono, entra a Aplicaciones, Cobro Claro, Notificaciones y permítelas.',
+    bloqueados: 'El teléfono está bloqueando tus avisos.',
+    verComo: 'Ver cómo activarlos',
+    fallo:
+      'No pudimos programar los avisos. Cierra la app, ábrela otra vez y revisa aquí.',
+    programados: (cantidad: number) =>
+      cantidad === 0
+        ? 'No hay avisos para los próximos 60 días.'
+        : `${plural(cantidad, 'aviso programado', 'avisos programados')} para los próximos 60 días.`,
+    dias: 'Cuándo avisar',
+    anticipacion: (dias: number) =>
+      dias === 0
+        ? 'El mismo día'
+        : dias === 1
+          ? 'Un día antes'
+          : dias === 7
+            ? 'Una semana antes'
+            : `${dias} días antes`,
+    faltaDia: 'Deja al menos un día. Si no quieres avisos, desactívalos.',
+    hora: 'A qué hora',
+    horaAyuda: 'Puede llegar con unos minutos de diferencia.',
+    mostrarMonto: 'Mostrar el monto en el aviso',
+    mostrarMontoAyuda: 'También podría verse con la pantalla bloqueada.',
+    cuales: 'Qué suscripciones avisan',
+    advertencia:
+      'Abre la app al menos cada dos meses para programar los siguientes. Si no llegan, revisa que el teléfono no limite la batería de Cobro Claro.',
+    configurar: 'Configurar los avisos',
+    canales: {
+      cobros: { nombre: 'Cobros próximos', detalle: 'Avisa antes de cada cobro.' },
+      pruebas: {
+        nombre: 'Pruebas gratis',
+        detalle: 'Avisa antes de que termine una prueba gratis.',
+      },
+    },
+    cuando: (dias: number) =>
+      dias === 0
+        ? 'Hoy'
+        : dias === 1
+          ? 'Mañana'
+          : dias === 7
+            ? 'En una semana'
+            : `En ${dias} días`,
+    tituloCobro: (cuando: string, nombre: string) => `${cuando} te cobran ${nombre}`,
+    tituloPrueba: (cuando: string, nombre: string) =>
+      `${cuando} termina tu prueba gratis de ${nombre}`,
+    cuerpo: (fecha: string) => `El cobro es el ${fecha}.`,
+    cuerpoConMonto: (fecha: string, importe: string) =>
+      `El ${fecha} te cobran ${importe}, costo estimado.`,
+    cuerpoPrueba: (fecha: string) => `Si no quieres seguir, cancela antes del ${fecha}.`,
+    cuerpoPruebaConMonto: (fecha: string, importe: string) =>
+      `Si no quieres seguir, cancela antes del ${fecha}. Después te cobran ${importe}.`,
+    subio: 'El precio subió desde el cobro anterior.',
+    subioConMonto: (antes: string, ahora: string) => `Subió de ${antes} a ${ahora}.`,
+  },
   calendario: {
     titulo: 'Avisos en tu calendario',
     explica:
@@ -406,6 +471,7 @@ export const textos = {
     tema: 'Tema',
     temas: { sistema: 'Como el sistema', claro: 'Claro', oscuro: 'Oscuro' },
     avisos: 'Avisos',
+    avisosTelefonoAyuda: 'Elige cuándo y de qué suscripciones te avisa el teléfono.',
     avisosAyuda: 'Lleva tus cobros al calendario del teléfono para que te avise.',
     datos: 'Tus datos',
     datosAyuda:

@@ -1,9 +1,9 @@
 use motor::{
-    AjusteDeCobro, AntiguedadTasa, Aviso, Ciclo, Cobro, CobroCompartido, CobroConCosto,
-    CobroDeCalendario, Contexto, CostoReal, DatosMoneda, DesglosesAumento, DiaDeCobros,
-    DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda, OpcionDeAjuste, PagoPendiente,
-    PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto, Suscripcion,
-    SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
+    AjusteDeCobro, AntiguedadTasa, Aviso, AvisoProgramado, Ciclo, Cobro, CobroCompartido,
+    CobroConCosto, CobroDeCalendario, Contexto, CostoReal, DatosMoneda, DesglosesAumento,
+    DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda, OpcionDeAjuste,
+    PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto,
+    Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -447,5 +447,23 @@ pub fn cobros_para_calendario(
     escribir_lista(
         motor::cobros_para_calendario(&leer_lista(&suscripciones)?, &leer(&contexto)?, meses)
             .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn avisos_programados(
+    suscripciones: Vec<Ts<SuscripcionConCargos>>,
+    contexto: Ts<Contexto>,
+    dias: u32,
+    dias_anticipacion: Vec<u32>,
+) -> Result<Vec<Ts<AvisoProgramado>>, JsValue> {
+    escribir_lista(
+        motor::avisos_programados(
+            &leer_lista(&suscripciones)?,
+            &leer(&contexto)?,
+            dias,
+            &dias_anticipacion,
+        )
+        .map_err(lanzar)?,
     )
 }

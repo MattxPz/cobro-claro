@@ -2,6 +2,8 @@
   import { actualizacion, actualizar } from '../actualizacion.svelte';
   import { estado } from '../estado.svelte';
   import { enumerar } from '../formatos';
+  import { esAndroid } from '../plataforma';
+  import { programacion } from '../programacion.svelte';
   import { enlaces, type Ruta } from '../ruta.svelte';
   import { textos } from '../textos';
   import Icono from './Icono.svelte';
@@ -30,6 +32,12 @@
       >
         {textos.avisos.despues}
       </button>
+    </div>
+  {/if}
+  {#if esAndroid && estado.preferencias.avisos.activos && programacion.revisado && programacion.permiso !== 'concedido' && ruta.pantalla !== 'avisos'}
+    <div class="franja">
+      <p><Icono nombre="alerta" />{textos.avisosTelefono.bloqueados}</p>
+      <a class="accion" href={enlaces.avisos}>{textos.avisosTelefono.verComo}</a>
     </div>
   {/if}
   {#if !estado.conectado}

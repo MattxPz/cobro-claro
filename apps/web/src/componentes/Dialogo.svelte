@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { esAndroid, nativo } from '../plataforma';
 
   interface Propiedades {
     titulo: string;
@@ -12,7 +13,11 @@
   function mostrar(dialogo: HTMLDialogElement) {
     const previo = document.activeElement;
     dialogo.showModal();
+    const escucha = esAndroid
+      ? nativo().then(({ alVolver }) => alVolver(cerrar))
+      : undefined;
     return () => {
+      void escucha?.then((soltar) => soltar());
       dialogo.close();
       if (previo instanceof HTMLElement && previo.isConnected) {
         previo.focus();
