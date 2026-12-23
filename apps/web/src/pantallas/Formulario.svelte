@@ -2,24 +2,29 @@
   import { tick } from 'svelte';
   import Campo from '../componentes/Campo.svelte';
   import Dialogo from '../componentes/Dialogo.svelte';
+  import Fechas from '../componentes/Fechas.svelte';
   import Icono from '../componentes/Icono.svelte';
   import { esEnlaceSeguro } from '../datos/formato';
   import type { Registro } from '../datos/tipos';
   import { mensajeDe } from '../errores';
   import { estado } from '../estado.svelte';
-  import { textoCategoria } from '../formatos';
+  import { cicloDe, enumerar, textoCategoria, textoCiclo } from '../formatos';
   import { nuevoId } from '../identificador';
   import { enlaces, irSiSigueEn } from '../ruta.svelte';
-  import { categoriaDe, categorias, sugerir } from '../servicios';
+  import { categoriaDe, categorias, sueleSerPrepago, sugerir } from '../servicios';
   import { textos } from '../textos';
   import {
     cambiar_primer_cobro,
+    cambiar_ritmo,
     corregir_precio,
+    deducir_ciclos,
     leer_monto,
     monedas,
     precio_actual,
     proximo_cobro,
     registrar_cambio_de_precio,
+    siguientes_fechas,
+    ultimo_cobro,
     type Ciclo,
     type Moneda,
     type PrecioVigente,
@@ -33,14 +38,19 @@
   const previa = inicial?.suscripcion;
   const vigente = previa && precio_actual(previa, estado.hoy);
   const primera = !previa && estado.datos.registros.length === 0;
-  const cicloPrevio = previa?.ciclo;
+  const cicloPrevio = previa && cicloDe(previa);
+  const ultimo = previa && ultimo_cobro(previa, estado.hoy)?.fecha;
+  const TREINTA: Ciclo = { tipo: 'cada_n_dias', dias: 30 };
+  const eraTreinta = cicloPrevio?.tipo === 'cada_n_dias' && cicloPrevio.dias === 30;
 
   let nombre = $state(previa?.nombre ?? '');
   let precio = $state(
     vigente ? estado.formatos.editable(vigente.monto, vigente.moneda) : '',
   );
   let moneda = $state<Moneda>(vigente?.moneda ?? estado.preferencias.moneda);
-  let ciclo = $state<Ciclo['tipo']>(cicloPrevio?.tipo ?? 'mensual');
+  let ciclo = $state<Ciclo['tipo']>(
+    eraTreinta ? 'mensual' : (cicloPrevio?.tipo ?? 'mensual'),
+  );
   let cantidad = $state(
     cicloPrevio?.tipo === 'cada_n_dias'
       ? String(cicloPrevio.dias)
@@ -49,6 +59,37 @@
         : '3',
   );
   let fecha = $state(previa?.primer_cobro ?? estado.hoy);
+  let ritmo = $state(eraTreinta ? 'treinta' : 'mismo_dia');
+  let siguiente = $state('');
+  let deducido = $state('0');
+  const base = $derived(ultimo && fecha === previa?.primer_cobro ? ultimo : fecha);
+  const deducidos: Ciclo[] = $derived.by(() => {
+    try {
+      return base && siguiente ? deducir_ciclos(base, siguiente) : [];
+    } catch {
+      return [];
+    }
+  });
+  const elegido = $derived(deducidos[Number(deducido)] ?? deducidos[0]);
+  const opcionesRitmo = $derived.by(() => {
+    try {
+      return [
+        {
+          valor: 'mismo_dia',
+          fechas: siguientes_fechas(base, { tipo: 'mensual' }, 2),
+          detalle: t.mismoDia,
+        },
+        {
+          valor: 'treinta',
+          fechas: siguientes_fechas(base, TREINTA, 2),
+          detalle: t.cada30,
+        },
+        { valor: 'otra', fechas: [], detalle: t.otraFecha },
+      ];
+    } catch {
+      return [];
+    }
+  });
   let prueba = $state(previa?.empezo_como_prueba ?? false);
   let incluyeElegido = $state<boolean | undefined>(inicial?.incluye_impuestos);
   const incluye = $derived(incluyeElegido ?? moneda === estado.preferencias.moneda);
@@ -111,6 +152,12 @@
   }
 
   function leerCiclo(): Ciclo | null {
+    if (ciclo === 'mensual') {
+      if (ritmo === 'otra') {
+        return elegido ?? null;
+      }
+      return ritmo === 'treinta' ? TREINTA : { tipo: 'mensual' };
+    }
     if (ciclo !== 'cada_n_dias' && ciclo !== 'cada_n_meses') {
       return { tipo: ciclo };
     }
@@ -121,6 +168,16 @@
     return ciclo === 'cada_n_dias'
       ? { tipo: ciclo, dias: numero }
       : { tipo: ciclo, meses: numero };
+  }
+
+  function conCalendario(id: string, nuevo: Ciclo): Suscripcion {
+    const actual = estado.registro(id)?.suscripcion ?? (previa as Suscripcion);
+    if (fecha !== actual.primer_cobro) {
+      return { ...cambiar_primer_cobro(actual, fecha), ciclo: nuevo };
+    }
+    return JSON.stringify(nuevo) === JSON.stringify(cicloDe(actual))
+      ? actual
+      : cambiar_ritmo(actual, nuevo, estado.hoy);
   }
 
   async function mostrarErrores() {
@@ -162,7 +219,11 @@
     }
     const leido = leerCiclo();
     if (!leido) {
-      hallados['cantidad'] = textos.errores.motor.ciclo;
+      if (ciclo === 'mensual') {
+        hallados['siguiente'] = t.faltaSiguiente;
+      } else {
+        hallados['cantidad'] = textos.errores.motor.ciclo;
+      }
     }
     if (!fecha) {
       hallados['fecha'] = t.faltaFecha;
@@ -178,7 +239,6 @@
     const comunes = {
       nombre: nombre.trim(),
       categoria,
-      ciclo: leido,
       empezo_como_prueba: prueba,
       estado: situacion,
     };
@@ -186,6 +246,7 @@
       if (!previa) {
         const nueva: Suscripcion = {
           ...comunes,
+          ciclo: leido,
           id: nuevoId(),
           primer_cobro: fecha,
           precios: [{ desde: fecha < estado.hoy ? fecha : estado.hoy, monto, moneda }],
@@ -195,10 +256,7 @@
         await guardar(nueva);
         return;
       }
-      const base: Suscripcion = {
-        ...cambiar_primer_cobro(estado.registro(previa.id)?.suscripcion ?? previa, fecha),
-        ...comunes,
-      };
+      const base: Suscripcion = { ...conCalendario(previa.id, leido), ...comunes };
       if (enlace.trim()) {
         base.enlace_cancelacion = enlace.trim();
       } else {
@@ -349,12 +407,54 @@
       id="fecha"
       etiqueta={t.fecha}
       error={errores['fecha']}
-      ayuda={prueba ? t.pruebaAyuda : undefined}
+      ayuda={prueba ? t.pruebaAyuda : t.fechaAyuda}
     >
       {#snippet children(atributos)}
         <input {...atributos} type="date" bind:value={fecha} />
       {/snippet}
     </Campo>
+    {#if ciclo === 'mensual' && opcionesRitmo.length > 0}
+      <div class="ritmo">
+        <Fechas
+          nombre="ritmo"
+          titulo={base === fecha
+            ? t.siguiente
+            : t.siguienteTras(estado.formatos.diaYMes(base))}
+          opciones={opcionesRitmo}
+          bind:valor={ritmo}
+        />
+        {#if ritmo === 'otra'}
+          <Campo id="siguiente" etiqueta={t.otraFechaCampo} error={errores['siguiente']}>
+            {#snippet children(atributos)}
+              <input {...atributos} type="date" bind:value={siguiente} />
+            {/snippet}
+          </Campo>
+          {#if deducidos.length > 1}
+            <Fechas
+              nombre="deducido"
+              titulo={textos.detalle.yElSiguiente}
+              opciones={deducidos.map((posible, indice) => ({
+                valor: String(indice),
+                fechas: siguientes_fechas(siguiente, posible, 2),
+                detalle: posible.tipo === 'mensual' ? t.mismoDia : textoCiclo(posible),
+              }))}
+              bind:valor={deducido}
+            />
+          {:else if elegido}
+            <p class="sub" role="status">
+              {t.entendido(
+                textoCiclo(elegido),
+                enumerar(
+                  siguientes_fechas(siguiente, elegido, 2).map(estado.formatos.diaYMes),
+                ),
+              )}
+            </p>
+          {/if}
+        {:else if sueleSerPrepago(nombre)}
+          <p class="sub">{t.notaPrepago}</p>
+        {/if}
+      </div>
+    {/if}
     <label class="marca-campo">
       <input type="checkbox" bind:checked={prueba} />
       {t.prueba}
@@ -465,6 +565,10 @@
 {/if}
 
 <style>
+  .ritmo {
+    display: grid;
+    gap: 0.75rem;
+  }
   .combo {
     position: relative;
   }

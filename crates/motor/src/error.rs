@@ -103,6 +103,16 @@ pub enum ErrorMotor {
         recibida: Moneda,
     },
     PagoInvalido,
+    CobroNoReciente {
+        fecha: Fecha,
+    },
+    CobroSinCambio {
+        fecha: Fecha,
+    },
+    AjusteInvalido,
+    CalendarioInvalido {
+        suscripcion_id: String,
+    },
     DecimalesDeMas {
         moneda: Moneda,
     },

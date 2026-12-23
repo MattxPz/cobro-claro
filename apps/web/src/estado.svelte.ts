@@ -302,6 +302,26 @@ export class Estado {
     });
   }
 
+  ajustarCobro(suscripcion: Suscripcion, esperado: string, real: string): Promise<void> {
+    const { id } = suscripcion;
+    return this.aplicar((datos) => {
+      const ocupada = datos.compartidos.some(
+        ({ suscripcion_id, fecha }) => suscripcion_id === id && fecha === real,
+      );
+      return {
+        ...datos,
+        registros: datos.registros.map((registro) =>
+          registro.suscripcion.id === id ? { ...registro, suscripcion } : registro,
+        ),
+        compartidos: datos.compartidos.map((cobro) =>
+          cobro.suscripcion_id === id && cobro.fecha === esperado && !ocupada
+            ? { ...cobro, fecha: real }
+            : cobro,
+        ),
+      };
+    }).then(() => void this.actualizar());
+  }
+
   eliminar(id: string): Promise<void> {
     return this.aplicar((datos) => ({
       ...datos,

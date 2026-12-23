@@ -9,6 +9,7 @@
 )]
 
 mod calculo;
+mod calendario;
 mod compartido;
 mod costo;
 mod decimal;
@@ -24,6 +25,9 @@ pub use calculo::{
     MAX_DIAS_ANTICIPACION, avisos_pendientes, cobros_entre, proximo_cobro, pruebas_por_terminar,
     totales_del_mes,
 };
+pub use calendario::{
+    cambiar_ritmo, deducir_ciclos, mover_cobro, opciones_de_ajuste, siguientes_fechas, ultimo_cobro,
+};
 pub use compartido::{
     dividir_cobro, marcar_pagado, pagos_pendientes, registrar_pago, registrar_reparto, saldos,
 };
@@ -37,13 +41,14 @@ pub use historial::{
     variaciones_de_precio,
 };
 pub use modelo::{
-    AntiguedadTasa, Aviso, BaseCargo, Cargo, CargoCalculado, CargoIncluido, Ciclo, ClaseCargo,
-    Cobro, CobroCompartido, CobroConCosto, CobroSinDividir, Contexto, CostoReal, DatosMoneda,
-    DesgloseAumento, DesglosesAumento, DiaDeCobros, Division, DivisionPendiente, Estado,
-    GastoCategoria, GastoSuscripcion, Inclusion, MesDeCobros, MontoFijo, PagoPendiente, Parte,
-    PartePorcentaje, Participante, PrecioVigente, PruebaPorTerminar, Reparto, ResultadoCosto,
-    ResumenGastos, Saldo, SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TasasDeCobro,
-    TotalEstimado, TotalMoneda, VariacionPrecio, VariacionesPrecio,
+    AjusteDeCobro, AntiguedadTasa, Aviso, BaseCargo, Calendario, Cargo, CargoCalculado,
+    CargoIncluido, Ciclo, ClaseCargo, Cobro, CobroCompartido, CobroConCosto, CobroSinDividir,
+    Contexto, CostoReal, DatosMoneda, DesgloseAumento, DesglosesAumento, DiaDeCobros, Division,
+    DivisionPendiente, Estado, GastoCategoria, GastoSuscripcion, Inclusion, MesDeCobros, MontoFijo,
+    OpcionDeAjuste, PagoPendiente, Parte, PartePorcentaje, Participante, PrecioVigente,
+    PruebaPorTerminar, Reparto, ResultadoCosto, ResumenGastos, Saldo, SolicitudCosto, Suscripcion,
+    SuscripcionConCargos, Tasa, TasasDeCobro, TotalEstimado, TotalMoneda, VariacionPrecio,
+    VariacionesPrecio,
 };
 pub use moneda::Moneda;
 pub use panorama::{

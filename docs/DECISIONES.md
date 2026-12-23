@@ -255,3 +255,33 @@ Funcionan en cualquier alojamiento estático sin configurar el servidor.
 
 jsdom no tiene IndexedDB ni diálogos. Las pruebas usan la versión compilada, una fecha fija y una
 respuesta simulada de DolarApi.
+
+## El ciclo se pregunta con fechas
+
+Casi nadie sabe si le cobran cada mes o cada 30 días, pero sí reconoce la fecha. Con «Cada mes» se
+muestran las dos próximas fechas de cada regla y viene marcado el mismo día. Se muestran dos porque
+desde un mes de 30 días la primera coincide.
+
+## Deducir el ciclo de dos fechas
+
+Si encajan los meses, gana esa regla. Con 28 o 30 días exactos también puede ser por días, y solo
+entonces se pregunta.
+
+## Los calendarios se guardan con fecha
+
+`Calendario` tiene desde cuándo rige, desde qué fecha cuenta y su ciclo. La fecha de la que cuenta
+va aparte para que un retraso de una vez vuelva al día habitual, aunque sea el 31.
+
+## «Me cobraron otro día» solo ajusta el último cobro
+
+Se toma el cobro previsto más cercano. Si llegó a los 30 días exactos del anterior, se sugiere esa
+regla. La tasa y la deuda compartida de ese cobro pasan a la fecha real.
+
+## No se decide el ciclo por el nombre del servicio
+
+Una misma operadora puede vender prepago y pospago. La app muestra una nota y la persona elige.
+
+## Versión 2 de los datos
+
+`calendarios` es opcional, así que los datos de la versión 1 sirven igual. El número sube para que
+una versión vieja de la app no abra la copia y pierda los ajustes.

@@ -98,6 +98,14 @@ pub struct Reparto {
     pub division: Division,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct Calendario {
+    pub desde: Fecha,
+    pub ancla: Fecha,
+    pub ciclo: Ciclo,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(
     feature = "typescript",
@@ -111,6 +119,9 @@ pub struct Suscripcion {
     pub precios: Vec<PrecioVigente>,
     pub ciclo: Ciclo,
     pub primer_cobro: Fecha,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "typescript", tsify(optional))]
+    pub calendarios: Vec<Calendario>,
     pub empezo_como_prueba: bool,
     pub estado: Estado,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -582,4 +593,19 @@ pub struct CobroSinDividir {
 pub struct DivisionPendiente {
     pub divididos: Vec<CobroCompartido>,
     pub sin_dividir: Vec<CobroSinDividir>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct OpcionDeAjuste {
+    pub siguientes: Vec<Fecha>,
+    pub ciclo: Ciclo,
+    pub como_siempre: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(tsify::Tsify))]
+pub struct AjusteDeCobro {
+    pub esperado: Fecha,
+    pub opciones: Vec<OpcionDeAjuste>,
 }

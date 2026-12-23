@@ -10,13 +10,13 @@ import {
 } from '../wasm/motor_wasm';
 import type { Datos, Guardado, Preferencias, Registro } from './tipos';
 
-export const VERSION = 1;
+export const VERSION = 2;
 
 const FORMATO = 'cobro-claro';
 
 export type Migraciones = Partial<Record<number, (datos: unknown) => unknown>>;
 
-const MIGRACIONES: Migraciones = {};
+const MIGRACIONES: Migraciones = { 1: (datos) => datos };
 
 export type MotivoCopia =
   'no_es_json' | 'no_es_copia' | 'version_nueva' | 'datos_invalidos';

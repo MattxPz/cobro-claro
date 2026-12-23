@@ -26,6 +26,8 @@
 - `panorama.rs` y `entrada.rs` en el motor: agenda por mes con días vacíos, próximo día de cobro,
   gastos por categoría en la moneda propia, tasas de cobros recientes, división de lo pendiente y
   lectura de montos escritos.
+- Calendarios en `calendario.rs`: el mismo día cada mes, cada 30 días u otro ciclo deducido de dos
+  fechas. «Me cobraron otro día» ajusta el último cobro sin tocar los anteriores.
 - Datos en IndexedDB detrás de la interfaz `Almacen`, con versión, migraciones y copia en JSON.
 - Sugerencias de servicios con categoría en `datos/servicios.json`, sin logotipos ni precios.
 - Pruebas en navegador real con Playwright en `apps/web/e2e`.
@@ -47,6 +49,11 @@
 
 ## Para la próxima sesión
 
+- El ciclo vigente es el del último elemento de `calendarios`, o `ciclo` si no hay ninguno. En la
+  web se lee con `cicloDe`.
+- Cambiar solo el ciclo cuenta desde el último cobro. Cambiar la fecha del primer cobro reinicia el
+  calendario completo y puede volver a generar deudas compartidas en las fechas nuevas.
+- `prepago` en `datos/servicios.json` solo muestra una nota; no decide el ciclo.
 - La interfaz no calcula: si necesita una fecha o un monto nuevo, se agrega al motor.
 - Todo se guarda como un solo documento. Al cambiar su forma, sube `VERSION` en
   `datos/formato.ts`, agrega la migración y una prueba.

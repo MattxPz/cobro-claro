@@ -21,6 +21,10 @@ impl Fecha {
             })
     }
 
+    pub(crate) fn minima() -> Self {
+        Self(Date::MIN)
+    }
+
     pub(crate) fn maxima() -> Self {
         Self(Date::MAX)
     }

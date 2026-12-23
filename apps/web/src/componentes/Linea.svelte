@@ -1,6 +1,6 @@
 <script lang="ts">
   import { estado } from '../estado.svelte';
-  import { textoCiclo } from '../formatos';
+  import { cicloDe, textoCiclo } from '../formatos';
   import { enlaces } from '../ruta.svelte';
   import { textos } from '../textos';
   import type { DiaDeCobros, MesDeCobros } from '../wasm/motor_wasm';
@@ -60,7 +60,7 @@
                 <Costo {resultado} />
                 <span class="sub">
                   <span class="entero">{formatos.dinero(cobro.monto, cobro.moneda)}</span>
-                  {textoCiclo(suscripcion.ciclo)}
+                  {textoCiclo(cicloDe(suscripcion))}
                 </span>
                 <span class="ver">{t.desglose}<Icono nombre="abre" clase="gira" /></span>
                 {#if cobro.fin_de_prueba}

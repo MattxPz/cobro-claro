@@ -1,7 +1,7 @@
 <script lang="ts">
   import NotaTasas from '../componentes/NotaTasas.svelte';
   import { estado } from '../estado.svelte';
-  import { textoCategoria, textoCiclo } from '../formatos';
+  import { cicloDe, textoCategoria, textoCiclo } from '../formatos';
   import { enlaces } from '../ruta.svelte';
   import { textos } from '../textos';
   import {
@@ -110,7 +110,7 @@
               {/if}
               <span class="sub">
                 {formatos.dinero(precio.monto, precio.moneda)}
-                {textoCiclo(suscripcion.ciclo)}
+                {textoCiclo(cicloDe(suscripcion))}
               </span>
               {#if mensual !== undefined}<span class="sub estado">{t.alMes}</span>{/if}
             </a>

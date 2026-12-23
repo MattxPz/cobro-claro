@@ -313,6 +313,7 @@ pub fn cambiar_primer_cobro(
 ) -> Result<Suscripcion, ErrorMotor> {
     let mut nueva = suscripcion.clone();
     nueva.primer_cobro = fecha;
+    nueva.calendarios.clear();
     if let Some(primero) = nueva.precios.first_mut() {
         primero.desde = primero.desde.min(fecha);
     }

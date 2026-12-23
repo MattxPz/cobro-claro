@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AjustarCobro from '../componentes/AjustarCobro.svelte';
   import Confirmar from '../componentes/Confirmar.svelte';
   import Costo from '../componentes/Costo.svelte';
   import Desglose from '../componentes/Desglose.svelte';
@@ -7,7 +8,7 @@
   import { esEnlaceSeguro } from '../datos/formato';
   import type { Registro } from '../datos/tipos';
   import { estado } from '../estado.svelte';
-  import { textoCategoria, textoCiclo } from '../formatos';
+  import { cicloDe, textoCategoria, textoCiclo } from '../formatos';
   import { idsDe, nombreDe, repartoActual } from '../reparto';
   import { enlaces, ir } from '../ruta.svelte';
   import { textos } from '../textos';
@@ -23,6 +24,7 @@
   const { registro }: { registro: Registro } = $props();
   const t = textos.detalle;
   let eliminando = $state(false);
+  let ajustando = $state(false);
   const formatos = $derived(estado.formatos);
   const suscripcion = $derived(registro.suscripcion);
   const propia = $derived(estado.preferencias.moneda);
@@ -99,7 +101,7 @@
   <h1 tabindex="-1">{suscripcion.nombre}</h1>
   <p class="sub">
     {formatos.dinero(actual.monto, actual.moneda)}
-    {textoCiclo(suscripcion.ciclo)}, {textoCategoria(
+    {textoCiclo(cicloDe(suscripcion))}, {textoCategoria(
       suscripcion.categoria,
     )}{#if suscripcion.estado !== 'activa'},
       {textos.estados[suscripcion.estado]}{/if}
@@ -129,6 +131,9 @@
       {#if proximo.resultado.estado === 'calculado'}
         <Desglose costo={proximo.resultado.costo} origen={proximo.cobro.moneda} />
       {/if}
+      <button class="accion" type="button" onclick={() => (ajustando = true)}>
+        {t.otroDia}
+      </button>
     {:else}
       <p>{t.sinProximo}</p>
     {/if}
@@ -209,6 +214,9 @@
   <NotaTasas moneda={actual.moneda} />
 </div>
 
+{#if ajustando}
+  <AjustarCobro {suscripcion} cerrar={() => (ajustando = false)} />
+{/if}
 {#if eliminando}
   <Confirmar
     titulo={t.confirmarEliminar(suscripcion.nombre)}

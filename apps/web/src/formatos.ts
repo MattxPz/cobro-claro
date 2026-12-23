@@ -1,6 +1,6 @@
 import type { Pais } from './paises';
 import { textos } from './textos';
-import { importe, type Ciclo, type Moneda } from './wasm/motor_wasm';
+import { importe, type Ciclo, type Moneda, type Suscripcion } from './wasm/motor_wasm';
 
 const SIGNOS: Record<Moneda, string> = {
   USD: '$',
@@ -100,6 +100,10 @@ export function textoCiclo(ciclo: Ciclo): string {
     default:
       return textos.ciclos[ciclo.tipo];
   }
+}
+
+export function cicloDe({ calendarios, ciclo }: Suscripcion): Ciclo {
+  return calendarios?.at(-1)?.ciclo ?? ciclo;
 }
 
 export function textoCategoria(categoria: string): string {

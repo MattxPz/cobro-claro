@@ -1,10 +1,10 @@
 import datos from '../../../datos/servicios.json';
 
-export type Categoria = keyof typeof datos | 'otros';
+export type Categoria = keyof typeof datos.categorias | 'otros';
 
-export const categorias = [...Object.keys(datos), 'otros'] as Categoria[];
+export const categorias = [...Object.keys(datos.categorias), 'otros'] as Categoria[];
 
-export const servicios = Object.entries(datos)
+export const servicios = Object.entries(datos.categorias)
   .flatMap(([categoria, nombres]) =>
     nombres.map((nombre) => ({ nombre, categoria: categoria as Categoria })),
   )
@@ -37,4 +37,12 @@ export function sugerir(texto: string, maximo = 5): typeof servicios {
 export function categoriaDe(texto: string): Categoria | undefined {
   const buscado = normalizar(texto);
   return servicios.find(({ nombre }) => normalizar(nombre) === buscado)?.categoria;
+}
+
+export function sueleSerPrepago(texto: string): boolean {
+  const [marca] = normalizar(texto).split(' ');
+  return (
+    datos.prepago.some((nombre) => normalizar(nombre) === marca) &&
+    (categoriaDe(texto) ?? 'hogar') === 'hogar'
+  );
 }

@@ -1,8 +1,9 @@
 use motor::{
-    AntiguedadTasa, Aviso, Cobro, CobroCompartido, CobroConCosto, Contexto, CostoReal, DatosMoneda,
-    DesglosesAumento, DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha, MesDeCobros, Moneda,
-    PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto, ResumenGastos, Saldo, SolicitudCosto,
-    Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda, VariacionesPrecio,
+    AjusteDeCobro, AntiguedadTasa, Aviso, Ciclo, Cobro, CobroCompartido, CobroConCosto, Contexto,
+    CostoReal, DatosMoneda, DesglosesAumento, DiaDeCobros, DivisionPendiente, ErrorMotor, Fecha,
+    MesDeCobros, Moneda, OpcionDeAjuste, PagoPendiente, PrecioVigente, PruebaPorTerminar, Reparto,
+    ResumenGastos, Saldo, SolicitudCosto, Suscripcion, SuscripcionConCargos, Tasa, TotalMoneda,
+    VariacionesPrecio,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -363,4 +364,76 @@ pub fn validar_suscripciones(
     let leidas = leer_lista(&suscripciones)?;
     motor::validar_suscripciones(&leidas).map_err(lanzar)?;
     escribir_lista(leidas)
+}
+
+fn textos_de(fechas: Vec<Fecha>) -> Vec<String> {
+    fechas.into_iter().map(String::from).collect()
+}
+
+#[wasm_bindgen]
+pub fn ultimo_cobro(suscripcion: Ts<Suscripcion>, hoy: &str) -> Result<Option<Ts<Cobro>>, JsValue> {
+    motor::ultimo_cobro(&leer(&suscripcion)?, leer_fecha(hoy)?)
+        .map_err(lanzar)?
+        .map(escribir)
+        .transpose()
+}
+
+#[wasm_bindgen]
+pub fn siguientes_fechas(
+    desde: &str,
+    ciclo: Ts<Ciclo>,
+    cantidad: usize,
+) -> Result<Vec<String>, JsValue> {
+    motor::siguientes_fechas(leer_fecha(desde)?, leer(&ciclo)?, cantidad)
+        .map(textos_de)
+        .map_err(lanzar)
+}
+
+#[wasm_bindgen]
+pub fn deducir_ciclos(desde: &str, siguiente: &str) -> Result<Vec<Ts<Ciclo>>, JsValue> {
+    escribir_lista(
+        motor::deducir_ciclos(leer_fecha(desde)?, leer_fecha(siguiente)?).map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn cambiar_ritmo(
+    suscripcion: Ts<Suscripcion>,
+    ciclo: Ts<Ciclo>,
+    hoy: &str,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    escribir(
+        motor::cambiar_ritmo(&leer(&suscripcion)?, leer(&ciclo)?, leer_fecha(hoy)?)
+            .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn opciones_de_ajuste(
+    suscripcion: Ts<Suscripcion>,
+    real: &str,
+    hoy: &str,
+) -> Result<Ts<AjusteDeCobro>, JsValue> {
+    escribir(
+        motor::opciones_de_ajuste(&leer(&suscripcion)?, leer_fecha(real)?, leer_fecha(hoy)?)
+            .map_err(lanzar)?,
+    )
+}
+
+#[wasm_bindgen]
+pub fn mover_cobro(
+    suscripcion: Ts<Suscripcion>,
+    real: &str,
+    hoy: &str,
+    eleccion: Ts<OpcionDeAjuste>,
+) -> Result<Ts<Suscripcion>, JsValue> {
+    escribir(
+        motor::mover_cobro(
+            &leer(&suscripcion)?,
+            leer_fecha(real)?,
+            leer_fecha(hoy)?,
+            &leer(&eleccion)?,
+        )
+        .map_err(lanzar)?,
+    )
 }

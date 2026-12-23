@@ -12,7 +12,7 @@ import type { Datos } from '../src/datos/tipos';
 import { crearFormatos } from '../src/formatos';
 import { paises, type Pais } from '../src/paises';
 import { interpretarRuta } from '../src/ruta.svelte';
-import { categoriaDe, sugerir } from '../src/servicios';
+import { categoriaDe, sueleSerPrepago, sugerir } from '../src/servicios';
 import { initSync } from '../src/wasm/motor_wasm';
 
 const datos: Datos = {
@@ -108,6 +108,7 @@ describe('versiones', () => {
 
   test('lee lo que guarda la versión actual', () => {
     expect(interpretar({ version: VERSION, datos })).toEqual(datos);
+    expect(interpretar({ version: 1, datos })).toEqual(datos);
   });
 });
 
@@ -140,6 +141,11 @@ test('sugiere servicios sin exigir tildes ni mayúsculas', () => {
   expect(sugerir('  ')).toEqual([]);
   expect(categoriaDe('spotify')).toBe('musica');
   expect(categoriaDe('algo propio')).toBeUndefined();
+});
+
+test('reconoce operadoras que suelen vender prepago', () => {
+  expect(['Tigo', 'tigo prepago', 'Claro'].every(sueleSerPrepago)).toBe(true);
+  expect(['Claro video', 'Spotify', 'Tigre', ''].some(sueleSerPrepago)).toBe(false);
 });
 
 test('interpreta las rutas', () => {

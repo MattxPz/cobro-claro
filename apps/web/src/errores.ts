@@ -31,6 +31,12 @@ export function mensajeDe(error: unknown): string {
     case 'fecha_invalida':
     case 'fecha_fuera_de_rango':
       return motor.fecha;
+    case 'cobro_futuro':
+      return motor.cobroFuturo;
+    case 'cobro_no_reciente':
+      return motor.cobroNoReciente;
+    case 'cobro_sin_cambio':
+      return motor.cobroSinCambio;
     case 'tasa_ausente':
       return motor.tasa(error.moneda);
     case 'porcentajes_no_suman_cien':

@@ -209,3 +209,60 @@ test('si los datos guardados están dañados, no los toca y permite importar', a
   await page.getByRole('button', { name: 'Reemplazar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('te cobran');
 });
+
+test('elige las fechas en vez de una regla y propone cada 30 días', async ({ page }) => {
+  await preparar(page);
+  await empezar(page);
+  await page.getByLabel('Nombre').fill('Tigo');
+  await page.getByLabel('Nombre').press('Escape');
+  await expect(
+    page.getByText('Los planes prepago suelen cobrar cada 30 días'),
+  ).toBeVisible();
+  await page.getByLabel('Precio', { exact: true }).fill('30.000');
+  await page.getByLabel('Fecha del primer cobro').fill('2026-12-10');
+  await expect(page.getByLabel('10 de enero y 10 de febrero')).toBeChecked();
+  await page.getByLabel('9 de enero y 8 de febrero').check();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Ver enero' }).click();
+  await expect(page.getByText('cada 30 días')).toHaveCount(2);
+
+  await page.getByRole('link', { name: 'Gastos' }).click();
+  await page.getByRole('link', { name: /Tigo/ }).click();
+  await page.getByRole('link', { name: 'Editar' }).click();
+  await expect(page.getByLabel('9 de enero y 8 de febrero')).toBeChecked();
+  await page.getByLabel('Otra fecha').check();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByLabel('Fecha del siguiente cobro')).toBeFocused();
+  await page.getByLabel('Fecha del siguiente cobro').fill('2027-01-07');
+  await expect(
+    page.getByText(/Se cobra cada 28 días\. Después: 4 de febrero/),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText(/cada 28 días/)).toBeVisible();
+});
+
+test('ajusta un cobro que llegó otro día y mueve su deuda', async ({ page }) => {
+  await preparar(page);
+  await empezar(page);
+  await agregar(page, 'Cine en Casa', '10', '2026-11-05');
+  await page.goto('/#/gastos');
+  await page.getByRole('link', { name: /Cine en Casa/ }).click();
+  await page.getByRole('link', { name: 'Compartir', exact: true }).click();
+  await page.getByLabel('Nombre de la persona').fill('Ana');
+  await page.getByLabel('Desde qué fecha').fill('2026-12-01');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Reparto vigente')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Me cobraron otro día' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('¿Qué día te cobraron?').fill('2026-12-07');
+  await expect(dialogo.getByText('En lugar del 5 de diciembre.')).toBeVisible();
+  await expect(dialogo.getByLabel('5 de enero y 5 de febrero')).toBeChecked();
+  await dialogo.getByLabel('7 de enero y 7 de febrero').check();
+  await dialogo.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('jueves, 7 de enero de 2027')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Compartidas' }).click();
+  await expect(page.getByText('Cine en Casa, cobro del 7 de diciembre')).toBeVisible();
+  await expect(page.getByText('cobro del 5 de diciembre')).toHaveCount(0);
+});

@@ -20,6 +20,7 @@ pub fn suscripcion(id: &str, ciclo: Ciclo, primer_cobro: &str) -> Suscripcion {
         precios: vec![precio(primer_cobro, 1_200, Moneda::USD)],
         ciclo,
         primer_cobro: fecha(primer_cobro),
+        calendarios: Vec::new(),
         empezo_como_prueba: false,
         estado: Estado::Activa,
         enlace_cancelacion: None,
