@@ -5,6 +5,7 @@ const leer = (ruta: string) => readFileSync(`../android/${ruta}`, 'utf8');
 const configuracion = JSON.parse(leer('tauri.conf.json')) as {
   identifier: string;
   version: string;
+  bundle: { icon: string[] };
   app: { windows: { useHttpsScheme: boolean }[] };
 };
 
@@ -32,5 +33,17 @@ test('la versión sale de un solo lugar', () => {
     readFileSync('../../Cargo.toml', 'utf8'),
   ]) {
     expect(/^version = "([^"]+)"/m.exec(manifiesto)?.[1]).toBe(version);
+  }
+});
+
+test('los iconos tienen canal de transparencia, como exige Tauri', () => {
+  const COLOR_CON_TRANSPARENCIA = 6;
+  const { icon: iconos } = configuracion.bundle;
+  expect(iconos.length).toBeGreaterThan(0);
+  for (const icono of iconos) {
+    const png = readFileSync(`../android/${icono}`);
+    expect(png.subarray(1, 4).toString(), icono).toBe('PNG');
+    expect(png.readUInt8(24), icono).toBe(8);
+    expect(png.readUInt8(25), icono).toBe(COLOR_CON_TRANSPARENCIA);
   }
 });
