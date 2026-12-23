@@ -24,8 +24,35 @@ env:
   VERSION_NDK: 29.0.14206865
 
 jobs:
+  firma:
+    name: Clave de firma
+    if: ${{ github.ref == 'refs/heads/main' || inputs.definitiva }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Comprobar la clave, su contraseña y su huella
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          HUELLA_ESPERADA: ${{ vars.ANDROID_HUELLA_FIRMA }}
+        run: node apps/android/firma.mjs
+
   revision:
     name: Revisión
+    needs: firma
     permissions:
       contents: read
     uses: ./.github/workflows/revision.yml
@@ -33,22 +60,11 @@ jobs:
   apk:
     name: APK firmado para arm64
     needs: revision
-    if: ${{ github.ref == 'refs/heads/main' || inputs.definitiva }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
     steps:
-      - name: Comprobar que existen los secretos de firma
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
-            echo "::error::Faltan ANDROID_KEYSTORE_BASE64 o ANDROID_KEYSTORE_PASSWORD en los secretos del repositorio"
-            exit 1
-          fi
-
       - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -107,7 +123,7 @@ jobs:
           INTENTO: ${{ inputs.definitiva && 'final' || github.run_number }}
         run: |
           trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$ANDROID_KEYSTORE_FILE"
           unset ANDROID_KEYSTORE_BASE64
           printf '{"bundle":{"android":{"versionCode":%d}}}' "$(node version.mjs codigo "$INTENTO")" > "$RUNNER_TEMP/version.json"
           npm run tauri -w apps/android -- android build --ci --apk --target aarch64 --config "$RUNNER_TEMP/version.json"

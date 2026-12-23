@@ -43,10 +43,12 @@
 - GitHub Actions: `revision.yml` revisa cada pull request y `web.yml` revisa y publica `main`.
 - App de Android con Tauri 2 en `apps/android`, sobre la misma web y el mismo motor. El 23 de
   diciembre de 2026 el APK se compiló, firmó y comprobó en Linux con los pasos de `android.yml` y una clave
-  desechable. **Falta que termine en GitHub y probarlo en un teléfono.**
+  desechable. En
+  GitHub compila, pero falta que la contraseña guardada en los secretos corresponda a la clave.
+  **Tampoco se ha probado en un teléfono.**
 - Avisos del teléfono en `#/avisos`: días, hora, suscripciones, monto oculto y prueba. El motor da
   los avisos de 60 días con `avisos_programados`; `avisos.ts` redacta y `android.ts` programa.
-- `android.yml` genera a mano el APK firmado para arm64. `ajustar.mjs` adapta el proyecto nativo y
+- `android.yml` genera a mano el APK firmado para arm64. Antes, `firma.mjs` comprueba la clave. `ajustar.mjs` adapta el proyecto nativo y
   `comprobar.mjs` revisa identificador, permisos, arquitectura y firma.
 - Avisos por correo opcionales: Worker en `crates/correo` con D1 y tarea cada 15 minutos. Confirmación
   y baja con botón, baja en un clic, límites por correo y por origen, y cierre de registros al 80 % del

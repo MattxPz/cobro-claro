@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { leerHuella } from './huella.mjs';
 
 const PERMISOS = [
   'android.permission.INTERNET',
@@ -61,10 +62,7 @@ exigir(
 const firma = ejecutar('apksigner', 'verify', '--print-certs', apk);
 const huella = /certificate SHA-256 digest: ([0-9a-f]{64})/.exec(firma)?.[1];
 exigir(huella, 'El APK no está firmado');
-const esperada = (process.env.HUELLA_ESPERADA ?? '')
-  .replaceAll(':', '')
-  .toLowerCase()
-  .trim();
+const esperada = leerHuella(process.env.HUELLA_ESPERADA);
 exigir(
   esperada === '' || esperada === huella,
   'La clave de firma cambió: este APK no se instalaría encima del anterior',

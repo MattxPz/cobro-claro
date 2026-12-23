@@ -497,3 +497,9 @@ borrador: publicar es decisión de una persona.
 ## Las pruebas de costo no dependen de los impuestos vigentes
 
 Fijan sus propios porcentajes. Así, corregir un impuesto es cambiar un dato, sin tocar pruebas.
+
+## La clave de firma se comprueba antes que nada
+
+`firma.mjs` abre la clave, firma con ella y compara su huella al empezar `android.yml`. Un secreto mal
+copiado se detecta en segundos, y no después de las pruebas y la compilación. Cada fallo dice qué secreto
+corregir, sin mostrar su contenido.
