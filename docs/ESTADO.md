@@ -41,11 +41,11 @@
 - Avisos por calendario en `#/calendario`: archivo `.ics` con los cobros de 12 meses, costo estimado y
   alarma. El formato está en `icalendar.ts` y las fechas salen de `cobros_para_calendario`.
 - GitHub Actions: `revision.yml` revisa cada pull request y `web.yml` revisa y publica `main`.
-- App de Android con Tauri 2 en `apps/android`, sobre la misma web y el mismo motor. El 23 de
-  diciembre de 2026 el APK se compiló, firmó y comprobó en Linux con los pasos de `android.yml` y una clave
-  desechable. En
-  GitHub compila, pero falta que la contraseña guardada en los secretos corresponda a la clave.
-  **Tampoco se ha probado en un teléfono.**
+- App de Android con Tauri 2 en `apps/android`, sobre la misma web y el mismo motor. GitHub ya compila y
+  firma el APK. El primero se cerraba al abrir en un Samsung S26 Ultra porque `tauri.conf.json` configuraba el
+  plugin de avisos. El 24 de diciembre de 2026 se quitó esa configuración. En un emulador con Android 16, una
+  copia del APK sin ella abrió y mostró un aviso de prueba. **Falta compilar el APK corregido y probarlo en el
+  teléfono.**
 - Avisos del teléfono en `#/avisos`: días, hora, suscripciones, monto oculto y prueba. El motor da
   los avisos de 60 días con `avisos_programados`; `avisos.ts` redacta y `android.ts` programa.
 - `android.yml` genera a mano el APK firmado para arm64. Antes, `firma.mjs` comprueba la clave. `ajustar.mjs` adapta el proyecto nativo y
@@ -76,9 +76,10 @@
   Evitarlo pide un captcha o aprobar registros a mano.
 - Avisar al servidor cuando un correo rebota o se marca como no deseado: hoy se sigue intentando.
 - Retirar del calendario los cobros de una suscripción cancelada: hay que borrarlos a mano.
-- Crear la clave de firma, guardarla en los secretos y compilar el primer APK.
-- Probar en un teléfono: avisos con la app cerrada, tras reiniciar y sin internet; botón de volver,
-  teclado, barras, tema, texto ampliado, archivos y conservación de datos al actualizar.
+- Compilar el APK corregido e instalarlo en el teléfono.
+- Probar en un teléfono: que la app abra; avisos con su icono y color, con la app cerrada, tras reiniciar y
+  sin internet; botón de volver, teclado, barras, tema, texto ampliado, archivos y conservación de datos al
+  actualizar.
 - Corregir un precio antiguo del historial: hoy solo se corrige el vigente.
 - Escribir a mano la tasa de un cobro pasado.
 - Deshacer un pago marcado por error y cambiar el nombre de una persona.
@@ -101,6 +102,10 @@
   cero: sube antes la versión.
 - `tauri-plugin-notification` está fijado. Antes de subirlo, revisa que `batch` siga guardando
   `sourceJson`: de eso depende que los avisos sobrevivan a un reinicio.
+- No agregues `plugins.notification` a `tauri.conf.json`: la app compila, pero se cierra al abrir. El icono y su
+  color van en cada aviso, en `android.ts`.
+- Que GitHub genere el APK no prueba que abra: ningún paso lo ejecuta. Ábrelo en un emulador o teléfono antes de
+  publicarlo.
 - Tauri exige que `icono-512.png` sea RGBA. Si se vuelve a exportar u optimizar, conserva el canal de
   transparencia; una prueba lo vigila.
 - `apps/android/gen` se genera en GitHub y no se versiona. Si la plantilla de Tauri cambia,

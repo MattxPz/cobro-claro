@@ -9,6 +9,8 @@ const TANDA = 50;
 const PRIVADA = 0;
 const IMPORTANCIA_NORMAL = 3;
 const ID_PRUEBA = 0;
+const ICONO = 'ic_aviso';
+const COLOR_ICONO = '#de5f0b';
 
 let recienAbierta = true;
 
@@ -74,6 +76,8 @@ function comoNativa(
     title: titulo,
     body: cuerpo,
     channelId: canal,
+    icon: ICONO,
+    iconColor: COLOR_ICONO,
     visibility: PRIVADA,
     autoCancel: true,
     ...(programada

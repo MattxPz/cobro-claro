@@ -15,8 +15,5 @@
     "active": true,
     "icon": ["../web/public/iconos/icono-512.png"],
     "android": { "minSdkVersion": 24 }
-  },
-  "plugins": {
-    "notification": { "icon": "ic_aviso", "iconColor": "#de5f0b" }
   }
 }

@@ -346,6 +346,12 @@ segundo parte del primero y guarda mejor lo programado, pero:
 reiniciar. La orden `batch` sí lo guarda si recibe `sourceJson`. No está en la documentación, por
 eso la versión del plugin está fijada y una prueba lo comprueba.
 
+## El icono va en cada aviso, y no en `tauri.conf.json`
+
+La parte de Android de `tauri-plugin-notification` 2.8.1 lee `icon` e `iconColor` de la configuración, pero la
+de Rust no acepta ninguna y cierra la app al abrir. Por eso `android.ts` los envía con cada aviso. Una prueba
+impide que la configuración vuelva.
+
 ## Todo se reprograma al abrir la app
 
 Si Android detiene la app a la fuerza, borra las alarmas pero no la lista guardada. Después de la

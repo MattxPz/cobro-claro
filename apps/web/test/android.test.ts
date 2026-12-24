@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const leer = (ruta: string) => readFileSync(`../android/${ruta}`, 'utf8');
@@ -21,6 +21,15 @@ test('el plugin de avisos queda en la versión revisada', () => {
   expect(leer('Cargo.lock').replaceAll('\r', '')).toContain(
     'name = "tauri-plugin-notification"\nversion = "2.8.1"',
   );
+});
+
+test('el icono va en cada aviso, porque el plugin cierra la app si recibe configuración', () => {
+  expect(configuracion).not.toHaveProperty('plugins.notification');
+  const icono = /const ICONO = '([^']+)'/.exec(
+    readFileSync('src/android.ts', 'utf8'),
+  )?.[1];
+  expect(icono).toBeDefined();
+  expect(existsSync(`../android/recursos/drawable/${icono}.xml`)).toBe(true);
 });
 
 test('la versión sale de un solo lugar', () => {
